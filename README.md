@@ -73,8 +73,8 @@
 ### 1. 环境安装（Windows / macOS / Linux 通用）
 
 ```bash
-git clone <YOUR_REPO_URL>
-cd scbridge-fm
+git clone https://github.com/mi1tsu1ki/Bioinformatics.git
+cd Bioinformatics
 
 python3 -m venv .venv
 # Windows (PowerShell): .\.venv\Scripts\Activate.ps1
@@ -91,7 +91,7 @@ pip install -e .
 项目在 GitHub Release 提供 5 份收敛权重（含 6.7 MB 轻量 `Light` 档位与 34 MB `Base` 档位），支持一键下载并自动校验 SHA256：
 
 ```bash
-python scripts/download_weights.py --repo <OWNER>/scbridge-fm --tag v0.1.0
+python scripts/download_weights.py --repo mi1tsu1ki/Bioinformatics --tag v0.1.0
 ```
 
 | 权重文件 | 适用组织与模型规格 | 体积 | SHA256 |

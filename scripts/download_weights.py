@@ -15,7 +15,7 @@ if str(ROOT / "src") not in sys.path:
 from scbridge_fm.paths import configure_local_caches
 
 # Updated automatically after experiments complete and GitHub Release is published
-RELEASE_REPO = "YOUR_GITHUB_USER/scbridge-fm"
+RELEASE_REPO = "mi1tsu1ki/Bioinformatics"
 RELEASE_TAG = "v0.1.0"
 
 WEIGHT_MANIFEST: dict[str, dict[str, str]] = {
