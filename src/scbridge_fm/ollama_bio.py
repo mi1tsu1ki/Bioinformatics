@@ -27,12 +27,13 @@ PREFERRED_BIO_MODELS = (
 )
 
 
-def list_ollama_models(base_url: str = "http://127.0.0.1:11434", timeout: float = 3.0) -> list[str]:
+def list_ollama_models(base_url: str = "http://127.0.0.1:11434", timeout: float = 2.0) -> list[str]:
     try:
-        r = httpx.get(f"{base_url.rstrip('/')}/api/tags", timeout=timeout)
-        r.raise_for_status()
-        data = r.json()
-        return [m.get("name", "") for m in data.get("models", []) if m.get("name")]
+        with httpx.Client(trust_env=False, timeout=timeout) as client:
+            r = client.get(f"{base_url.rstrip('/')}/api/tags")
+            r.raise_for_status()
+            data = r.json()
+            return [m.get("name", "") for m in data.get("models", []) if m.get("name")]
     except Exception:
         return []
 
@@ -60,11 +61,11 @@ def select_best_text_model(
 def unload_ollama_model(model: str, base_url: str = "http://127.0.0.1:11434") -> None:
     """Explicitly instruct Ollama to evict the model from VRAM/RAM (keep_alive=0)."""
     try:
-        httpx.post(
-            f"{base_url.rstrip('/')}/api/generate",
-            json={"model": model, "prompt": "", "keep_alive": 0, "stream": False},
-            timeout=15.0,
-        )
+        with httpx.Client(trust_env=False, timeout=15.0) as client:
+            client.post(
+                f"{base_url.rstrip('/')}/api/generate",
+                json={"model": model, "prompt": "", "keep_alive": 0, "stream": False},
+            )
     except Exception:
         pass
 
@@ -137,19 +138,19 @@ def gptcelltype_name_cluster(
     is_reasoning = any(tok in chosen.lower() for tok in ("r1", "reason", "think"))
     num_pred = 1536 if is_reasoning else 512
     try:
-        resp = httpx.post(
-            f"{base_url.rstrip('/')}/api/generate",
-            json={
-                "model": chosen,
-                "prompt": prompt,
-                "stream": False,
-                "keep_alive": keep_alive,
-                "options": {"temperature": 0.1, "num_predict": num_pred},
-            },
-            timeout=timeout,
-        )
-        resp.raise_for_status()
-        raw = resp.json().get("response", "")
+        with httpx.Client(trust_env=False, timeout=timeout) as client:
+            resp = client.post(
+                f"{base_url.rstrip('/')}/api/generate",
+                json={
+                    "model": chosen,
+                    "prompt": prompt,
+                    "stream": False,
+                    "keep_alive": keep_alive,
+                    "options": {"temperature": 0.1, "num_predict": num_pred},
+                },
+            )
+            resp.raise_for_status()
+            raw = resp.json().get("response", "")
         parsed = _extract_json_block(raw)
         elapsed = round(time.time() - t0, 2)
         return {
@@ -219,19 +220,19 @@ def gptcelltype_explain_perturbation(
     is_reasoning = any(tok in chosen.lower() for tok in ("r1", "reason", "think"))
     num_pred = 1536 if is_reasoning else 400
     try:
-        resp = httpx.post(
-            f"{base_url.rstrip('/')}/api/generate",
-            json={
-                "model": chosen,
-                "prompt": prompt,
-                "stream": False,
-                "keep_alive": keep_alive,
-                "options": {"temperature": 0.15, "num_predict": num_pred},
-            },
-            timeout=timeout,
-        )
-        resp.raise_for_status()
-        parsed = _extract_json_block(resp.json().get("response", ""))
+        with httpx.Client(trust_env=False, timeout=timeout) as client:
+            resp = client.post(
+                f"{base_url.rstrip('/')}/api/generate",
+                json={
+                    "model": chosen,
+                    "prompt": prompt,
+                    "stream": False,
+                    "keep_alive": keep_alive,
+                    "options": {"temperature": 0.15, "num_predict": num_pred},
+                },
+            )
+            resp.raise_for_status()
+            parsed = _extract_json_block(resp.json().get("response", ""))
         return {
             "mode": "ollama_llm",
             "model": chosen,

@@ -19,13 +19,20 @@ def main() -> None:
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("info", help="Show detected hardware, adaptive tier, and checkpoints")
+    sub.add_parser("info", aliases=["status"], help="Show detected hardware, adaptive tier, and checkpoints")
 
     p_ann = sub.add_parser("annotate", help="Annotate an .h5ad single-cell file")
     p_ann.add_argument("--input", type=Path, required=True, help="Input .h5ad file")
     p_ann.add_argument("--output", type=Path, default=None, help="Output annotated .h5ad file")
     p_ann.add_argument("--dataset", default="hpancreas", help="Model dataset key (hpancreas / myeloid / ms)")
     p_ann.add_argument("--tier", default=None, help="Model tier override (light / base / large)")
+
+    p_attr = sub.add_parser("attribute", help="Compute Integrated Gradients marker gene attribution")
+    p_attr.add_argument("--input", type=Path, required=True, help="Input .h5ad file")
+    p_attr.add_argument("--cell-type", required=True, help="Target cell type")
+    p_attr.add_argument("--dataset", default="hpancreas")
+    p_attr.add_argument("--tier", default=None, help="Model tier override (light / base / large)")
+    p_attr.add_argument("--top-k", type=int, default=15, help="Number of top attributed genes")
 
     p_ko = sub.add_parser("perturb", help="Run in-silico single/double gene knockout")
     p_ko.add_argument("--input", type=Path, required=True, help="Input .h5ad file")
@@ -41,7 +48,7 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    if args.cmd == "info":
+    if args.cmd in {"info", "status"}:
         pipe = ScBridgePipeline()
         print(json.dumps(pipe.system_status(), ensure_ascii=False, indent=2))
     elif args.cmd == "annotate":
@@ -49,6 +56,16 @@ def main() -> None:
         res = pipe.annotate_h5ad(args.input, dataset=args.dataset, tier=args.tier, output_h5ad=args.output)
         summary = {k: v for k, v in res.items() if k != "points"}
         print(json.dumps(summary, ensure_ascii=False, indent=2))
+    elif args.cmd == "attribute":
+        pipe = ScBridgePipeline()
+        res = pipe.attribute_cell_type(
+            args.input,
+            cell_type=args.cell_type,
+            dataset=args.dataset,
+            tier=args.tier,
+            top_k=args.top_k,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
     elif args.cmd == "perturb":
         pipe = ScBridgePipeline()
         res = pipe.perturb_genes(

@@ -18,11 +18,16 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
 
 // --- Hardware & System Status ---
 async function loadStatus() {
+  const box = document.querySelector("#hwCard .hw-body");
   try {
-    const resp = await fetch("/api/status");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const resp = await fetch("/api/status", { signal: ctrl.signal, cache: "no-store" });
+    clearTimeout(timer);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const st = await resp.json();
     const hw = st.hardware;
-    document.querySelector("#hwCard .hw-body").innerHTML = `
+    box.innerHTML = `
       <div><b>设备：</b>${hw.device_name}</div>
       <div><b>后端：</b>${hw.device.toUpperCase()} · RAM ${hw.system_ram_gb} GB${hw.vram_gb ? ` · VRAM ${hw.vram_gb} GB` : ""}</div>
       <div><b>推荐档位：</b><code>${hw.recommended_tier}</code></div>
@@ -36,7 +41,7 @@ async function loadStatus() {
         st.ollama_models.map((m) => `<option value="${m}">${m}</option>`).join("");
     }
   } catch (err) {
-    document.querySelector("#hwCard .hw-body").textContent = "状态检测失败: " + err.message;
+    box.textContent = "状态检测失败: " + (err.name === "AbortError" ? "请求超时（请检查后端窗口是否运行中）" : err.message);
   }
 }
 
@@ -131,8 +136,10 @@ document.getElementById("h5adFile").addEventListener("change", (e) => {
 
 document.getElementById("btnRunAtlas").addEventListener("click", async () => {
   const btn = document.getElementById("btnRunAtlas");
+  const leg = document.getElementById("atlasLegend");
   btn.disabled = true;
-  btn.textContent = "推理中...";
+  btn.textContent = "推理中 (首次约10-20s)...";
+  leg.textContent = "正在加载 scBridge-FM 权重并计算跨平台 UMAP 投影，首次运行需编译加速核，请稍候...";
   try {
     const fd = new FormData();
     fd.append("dataset", document.getElementById("atlasDataset").value);

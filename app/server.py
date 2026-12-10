@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import json
+import mimetypes
+import os
 import tempfile
+import threading
+import webbrowser
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +17,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
+
+# Ensure standard JS/CSS MIME types on Windows regardless of registry overrides
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 from scbridge_fm.configs import BENCHMARK_METADATA
 from scbridge_fm.paths import configure_local_caches
@@ -20,10 +30,23 @@ from scbridge_fm.pipeline import ScBridgePipeline
 paths = configure_local_caches()
 pipeline = ScBridgePipeline()
 
+_demo_annotate_cache: dict[tuple[str, str, int], dict[str, Any]] = {}
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    if os.environ.get("SCBRIDGE_OPEN_BROWSER") == "1":
+        port = os.environ.get("PORT", "8000")
+        url = f"http://127.0.0.1:{port}"
+        threading.Timer(1.5, webbrowser.open, args=[url]).start()
+    yield
+
+
 app = FastAPI(
     title="scBridge-FM 单细胞基因基础模型工作台",
     description="跨测序平台单细胞转录组自动注释、标记基因归因、虚拟基因敲除与 GPTCelltype 新亚群命名平台",
     version="0.1.0",
+    lifespan=_lifespan,
 )
 
 app.add_middleware(
@@ -80,7 +103,10 @@ def index() -> HTMLResponse:
     idx_file = STATIC_DIR / "index.html"
     if not idx_file.exists():
         return HTMLResponse("<h1>scBridge-FM API Running</h1>")
-    return HTMLResponse(idx_file.read_text(encoding="utf-8"))
+    return HTMLResponse(
+        idx_file.read_text(encoding="utf-8"),
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/api/status")
@@ -137,6 +163,7 @@ async def annotate_endpoint(
     file: UploadFile | None = File(None),
 ) -> dict[str, Any]:
     try:
+        norm_tier = tier or None
         if file is not None and file.filename:
             if not file.filename.lower().endswith(".h5ad"):
                 raise HTTPException(status_code=400, detail="仅支持上传标准 AnnData (.h5ad) 文件。")
@@ -144,15 +171,32 @@ async def annotate_endpoint(
                 tmp.write(await file.read())
                 tmp_path = Path(tmp.name)
             try:
-                res = pipeline.annotate_h5ad(tmp_path, dataset=dataset, tier=tier or None, max_cells=max_cells)
+                res = await run_in_threadpool(
+                    pipeline.annotate_h5ad,
+                    tmp_path,
+                    dataset=dataset,
+                    tier=norm_tier,
+                    max_cells=max_cells,
+                )
             finally:
                 tmp_path.unlink(missing_ok=True)
             res["source"] = f"upload:{file.filename}"
             return res
 
+        cache_key = (dataset, norm_tier or "", int(max_cells))
+        if cache_key in _demo_annotate_cache:
+            return _demo_annotate_cache[cache_key]
+
         demo_path = _resolve_demo_h5ad(dataset)
-        res = pipeline.annotate_h5ad(demo_path, dataset=dataset, tier=tier or None, max_cells=max_cells)
+        res = await run_in_threadpool(
+            pipeline.annotate_h5ad,
+            demo_path,
+            dataset=dataset,
+            tier=norm_tier,
+            max_cells=max_cells,
+        )
         res["source"] = f"demo:{dataset}"
+        _demo_annotate_cache[cache_key] = res
         return res
     except HTTPException:
         raise

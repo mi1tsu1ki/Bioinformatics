@@ -9,7 +9,8 @@ export TORCH_HOME="$SCRIPT_DIR/.cache/torch"
 export HF_HOME="$SCRIPT_DIR/.cache/hf"
 export MPLCONFIGDIR="$SCRIPT_DIR/.cache/matplotlib"
 export NUMBA_CACHE_DIR="$SCRIPT_DIR/.cache/numba"
-PORT="${PORT:-8000}"
+export PORT="${PORT:-8000}"
+export SCBRIDGE_OPEN_BROWSER=1
 
 if [[ -x ".venv/bin/python" ]]; then
   PY=".venv/bin/python"
@@ -24,5 +25,4 @@ echo "========================================================"
 echo "  scBridge-FM 单细胞基因基础模型交互工作台"
 echo "  访问地址: http://127.0.0.1:${PORT}"
 echo "========================================================"
-(sleep 2 && if command -v open >/dev/null 2>&1; then open "http://127.0.0.1:${PORT}"; elif command -v xdg-open >/dev/null 2>&1; then xdg-open "http://127.0.0.1:${PORT}"; fi) >/dev/null 2>&1 &
 exec "$PY" -m uvicorn app.server:app --host 127.0.0.1 --port "$PORT"
