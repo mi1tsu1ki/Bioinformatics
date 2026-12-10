@@ -10,13 +10,13 @@ set "NUMBA_CACHE_DIR=%cd%\.cache\numba"
 if "%PORT%"=="" set "PORT=8000"
 
 if not exist ".venv\Scripts\python.exe" (
-    echo [ERROR] 未找到 .venv 虚拟环境，请先按 README 完成依赖安装。
+    echo [ERROR] .venv not found. Please install dependencies per README.md first.
     pause
     exit /b 1
 )
 
 echo ========================================================
-echo   scBridge-FM 单细胞基因基础模型交互工作台
-echo   访问地址: http://127.0.0.1:%PORT%
+echo   scBridge-FM Interactive Single-Cell Workbench
+echo   Open in browser: http://127.0.0.1:%PORT%
 echo ========================================================
 ".venv\Scripts\python.exe" -m uvicorn app.server:app --host 127.0.0.1 --port %PORT%
