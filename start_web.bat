@@ -17,6 +17,7 @@ if not exist ".venv\Scripts\python.exe" (
 
 echo ========================================================
 echo   scBridge-FM Interactive Single-Cell Workbench
-echo   Open in browser: http://127.0.0.1:%PORT%
+echo   Opening browser: http://127.0.0.1:%PORT%
 echo ========================================================
+start "" /min cmd /c "ping -n 3 127.0.0.1 >nul & start http://127.0.0.1:%PORT%"
 ".venv\Scripts\python.exe" -m uvicorn app.server:app --host 127.0.0.1 --port %PORT%
