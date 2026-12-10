@@ -1,0 +1,386 @@
+const PALETTE = [
+  "#0f766e", "#2563eb", "#7c3aed", "#d97706", "#dc2626",
+  "#059669", "#db2777", "#0284c7", "#65a30d", "#9333ea",
+  "#ea580c", "#4f46e5", "#0d9488", "#be123c", "#475569", "#ca8a04"
+];
+
+let lastAtlasData = null;
+
+// --- Tab navigation ---
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+  });
+});
+
+// --- Hardware & System Status ---
+async function loadStatus() {
+  try {
+    const resp = await fetch("/api/status");
+    const st = await resp.json();
+    const hw = st.hardware;
+    document.querySelector("#hwCard .hw-body").innerHTML = `
+      <div><b>设备：</b>${hw.device_name}</div>
+      <div><b>后端：</b>${hw.device.toUpperCase()} · RAM ${hw.system_ram_gb} GB${hw.vram_gb ? ` · VRAM ${hw.vram_gb} GB` : ""}</div>
+      <div><b>推荐档位：</b><code>${hw.recommended_tier}</code></div>
+      <div><b>已载入权重：</b>${st.checkpoints.length} 个</div>
+      <div><b>本地 Ollama：</b>${st.ollama_available ? `可用 (${st.ollama_models.slice(0, 3).join(", ")})` : "离线（自动启用标志基因库）"}</div>
+    `;
+
+    const sel = document.getElementById("gptModel");
+    if (st.ollama_models && st.ollama_models.length > 0) {
+      sel.innerHTML = `<option value="">自动选择（优先 ${st.ollama_models[0]}）</option>` +
+        st.ollama_models.map((m) => `<option value="${m}">${m}</option>`).join("");
+    }
+  } catch (err) {
+    document.querySelector("#hwCard .hw-body").textContent = "状态检测失败: " + err.message;
+  }
+}
+
+// --- Canvas Scatter Renderer (Zero External CDN Dependency) ---
+function renderScatter(canvasId, xs, ys, labels, isContinuous = false) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  if (!xs || xs.length === 0) return {};
+
+  const pad = 28;
+  let minX = Math.min(...xs), maxX = Math.max(...xs);
+  let minY = Math.min(...ys), maxY = Math.max(...ys);
+  if (maxX - minX < 1e-6) maxX = minX + 1;
+  if (maxY - minY < 1e-6) maxY = minY + 1;
+
+  // Grid lines
+  ctx.strokeStyle = "#eef2f1";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const gx = pad + ((w - 2 * pad) * i) / 4;
+    const gy = pad + ((h - 2 * pad) * i) / 4;
+    ctx.beginPath(); ctx.moveTo(gx, pad); ctx.lineTo(gx, h - pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(w - pad, gy); ctx.stroke();
+  }
+
+  const colorMap = {};
+  let minV = 0, maxV = 1;
+  if (isContinuous) {
+    minV = Math.min(...labels);
+    maxV = Math.max(...labels);
+    if (maxV - minV < 1e-6) maxV = minV + 1;
+  } else {
+    const uniq = [...new Set(labels)].sort();
+    uniq.forEach((u, idx) => { colorMap[u] = PALETTE[idx % PALETTE.length]; });
+  }
+
+  for (let i = 0; i < xs.length; i++) {
+    const px = pad + ((xs[i] - minX) / (maxX - minX)) * (w - 2 * pad);
+    const py = h - pad - ((ys[i] - minY) / (maxY - minY)) * (h - 2 * pad);
+    if (isContinuous) {
+      const t = (labels[i] - minV) / (maxV - minV);
+      const r = Math.round(20 + 220 * t);
+      const g = Math.round(140 - 95 * t);
+      const b = Math.round(160 - 120 * t);
+      ctx.fillStyle = `rgba(${r},${g},${b},0.82)`;
+    } else {
+      ctx.fillStyle = colorMap[labels[i]] || "#0f766e";
+    }
+    ctx.beginPath();
+    ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return colorMap;
+}
+
+function redrawAtlas() {
+  if (!lastAtlasData) return;
+  const pts = lastAtlasData.points;
+  const mode = document.querySelector('input[name="colorBy"]:checked').value;
+  const isCont = mode === "novelty";
+  const labels = pts[mode];
+
+  renderScatter("canvasRaw", pts.raw_x, pts.raw_y, labels, isCont);
+  const colorMap = renderScatter("canvasUmap", pts.umap_x, pts.umap_y, labels, isCont);
+
+  const leg = document.getElementById("atlasLegend");
+  if (isCont) {
+    leg.innerHTML = `<span class="legend-item">颜色越偏红表示与已知原型余弦距离越远（潜在未知新亚群）</span>`;
+  } else {
+    const counts = {};
+    labels.forEach((l) => { counts[l] = (counts[l] || 0) + 1; });
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    leg.innerHTML = entries.map(([name, cnt]) => `
+      <span class="legend-item">
+        <span class="legend-swatch" style="background:${colorMap[name]}"></span>
+        <b>${name}</b> (${cnt}, ${((100 * cnt) / labels.length).toFixed(1)}%)
+      </span>
+    `).join("");
+  }
+}
+
+document.querySelectorAll('input[name="colorBy"]').forEach((r) => r.addEventListener("change", redrawAtlas));
+
+document.getElementById("h5adFile").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  document.getElementById("selectedFileHint").textContent = f ? `已选自定义文件：${f.name}` : "当前来源：内置真实测试切片";
+});
+
+document.getElementById("btnRunAtlas").addEventListener("click", async () => {
+  const btn = document.getElementById("btnRunAtlas");
+  btn.disabled = true;
+  btn.textContent = "推理中...";
+  try {
+    const fd = new FormData();
+    fd.append("dataset", document.getElementById("atlasDataset").value);
+    fd.append("tier", document.getElementById("atlasTier").value);
+    const f = document.getElementById("h5adFile").files[0];
+    if (f) fd.append("file", f);
+
+    const resp = await fetch("/api/annotate", { method: "POST", body: fd });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || "推理失败");
+    lastAtlasData = data;
+    document.getElementById("kpiCells").textContent = data.n_cells;
+    document.getElementById("kpiOverlap").textContent = `${(data.gene_overlap_ratio * 100).toFixed(1)}% (${data.matched_genes}/${data.n_vocab_genes})`;
+    document.getElementById("kpiConf").textContent = `${(data.mean_confidence * 100).toFixed(1)}%`;
+    document.getElementById("kpiNov").textContent = data.mean_novelty.toFixed(4);
+    redrawAtlas();
+  } catch (err) {
+    alert("注释运行失败: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "运行跨平台注释";
+  }
+});
+
+// --- Tab 2: Marker Attribution ---
+document.querySelectorAll("#attrQuickPills .pill").forEach((p) => {
+  p.addEventListener("click", () => {
+    document.getElementById("attrCellType").value = p.dataset.ct;
+    document.getElementById("btnRunAttr").click();
+  });
+});
+
+document.getElementById("btnRunAttr").addEventListener("click", async () => {
+  const btn = document.getElementById("btnRunAttr");
+  btn.disabled = true;
+  btn.textContent = "归因计算中...";
+  try {
+    const resp = await fetch("/api/attribute", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        dataset: document.getElementById("attrDataset").value,
+        cell_type: document.getElementById("attrCellType").value.trim(),
+        top_k: 15,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || "归因失败");
+
+    const mv = data.marker_validation;
+    const badge = document.getElementById("attrHitBadge");
+    badge.className = mv.hit_count > 0 ? "badge-ok" : "badge-muted";
+    badge.textContent = `Top-10 命中经典 Marker: ${mv.hit_count} 个 (${(mv.hit_rate * 100).toFixed(0)}%) · ${mv.hits.join(", ") || "无"}`;
+
+    const maxScore = Math.max(...data.top_genes.map((g) => g.score), 1e-6);
+    document.getElementById("attrBars").innerHTML = data.top_genes.map((g) => `
+      <div class="bar-row">
+        <div class="gene-tag">${g.gene}${g.is_canonical ? '<span class="marker-star">Marker</span>' : ""}</div>
+        <div class="bar-track"><div class="bar-fill ${g.is_canonical ? "canonical" : ""}" style="width:${(100 * g.score / maxScore).toFixed(1)}%"></div></div>
+        <div style="font-size:12px;color:#526b70;">归因 ${g.score.toFixed(3)} · 表达 ${(g.pct_expressed * 100).toFixed(0)}%</div>
+      </div>
+    `).join("");
+  } catch (err) {
+    alert("归因失败: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "计算基因归因";
+  }
+});
+
+// --- Tab 3: In-Silico Knockout Perturbation ---
+document.querySelectorAll(".ko-preset").forEach((p) => {
+  p.addEventListener("click", () => {
+    document.getElementById("koCellType").value = p.dataset.ct;
+    document.getElementById("koGenes").value = p.dataset.genes;
+    document.getElementById("btnRunKo").click();
+  });
+});
+
+function renderPerturbVectors(vec) {
+  const canvas = document.getElementById("canvasPerturb");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height, pad = 30;
+  ctx.clearRect(0, 0, w, h);
+  if (!vec || !vec.x || vec.x.length === 0) return;
+
+  const xs = vec.x, ys = vec.y, dxs = vec.dx, dys = vec.dy;
+  const endX = xs.map((v, i) => v + dxs[i] * 2.5);
+  const endY = ys.map((v, i) => v + dys[i] * 2.5);
+  let minX = Math.min(...xs, ...endX), maxX = Math.max(...xs, ...endX);
+  let minY = Math.min(...ys, ...endY), maxY = Math.max(...ys, ...endY);
+  if (maxX - minX < 1e-5) maxX = minX + 1;
+  if (maxY - minY < 1e-5) maxY = minY + 1;
+
+  const mapX = (v) => pad + ((v - minX) / (maxX - minX)) * (w - 2 * pad);
+  const mapY = (v) => h - pad - ((v - minY) / (maxY - minY)) * (h - 2 * pad);
+
+  for (let i = 0; i < xs.length; i++) {
+    const x1 = mapX(xs[i]), y1 = mapY(ys[i]);
+    const x2 = mapX(endX[i]), y2 = mapY(endY[i]);
+
+    ctx.strokeStyle = "rgba(15, 118, 110, 0.72)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+    ctx.fillStyle = "#0f766e";
+    ctx.beginPath(); ctx.arc(x1, y1, 2.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.arc(x2, y2, 3.0, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+document.getElementById("btnRunKo").addEventListener("click", async () => {
+  const btn = document.getElementById("btnRunKo");
+  btn.disabled = true;
+  btn.textContent = "虚拟敲除推演中...";
+  try {
+    const genes = document.getElementById("koGenes").value.split(/[,\s]+/).filter(Boolean);
+    const resp = await fetch("/api/perturb", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        dataset: document.getElementById("koDataset").value,
+        cell_type: document.getElementById("koCellType").value.trim(),
+        genes,
+        use_llm: document.getElementById("koUseLlm").checked,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || "敲除失败");
+
+    document.getElementById("koShift").textContent = data.mean_latent_shift.toFixed(4);
+    document.getElementById("koProbWt").textContent = `${(data.mean_prob_wt * 100).toFixed(1)}%`;
+    document.getElementById("koProbKo").textContent = `${(data.mean_prob_ko * 100).toFixed(1)}%`;
+    document.getElementById("koProbDelta").textContent = `${(data.mean_prob_delta * 100).toFixed(2)}%`;
+
+    renderPerturbVectors(data.umap_vectors);
+    document.getElementById("koReasoning").innerHTML = `
+      <b>推理来源：</b><code>${data.bio_reasoning.mode}</code> ${data.bio_reasoning.model ? `(${data.bio_reasoning.model})` : ""}<br/>
+      ${data.bio_reasoning.summary_zh}
+    `;
+
+    const maxD = Math.max(...data.top_affected_genes.map((g) => g.abs_delta), 1e-6);
+    document.getElementById("koDownstream").innerHTML = data.top_affected_genes.slice(0, 8).map((g) => `
+      <div class="bar-row">
+        <div class="gene-tag">${g.gene}</div>
+        <div class="bar-track"><div class="bar-fill ${g.delta_expr < 0 ? "neg" : ""}" style="width:${(100 * g.abs_delta / maxD).toFixed(1)}%"></div></div>
+        <div style="font-size:12px;color:#526b70;">Δ重建 ${g.delta_expr >= 0 ? "+" : ""}${g.delta_expr.toFixed(4)}</div>
+      </div>
+    `).join("");
+  } catch (err) {
+    alert("虚拟敲除失败: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "执行虚拟敲除";
+  }
+});
+
+// --- Tab 4: GPTCelltype Zero-Shot Naming ---
+document.querySelectorAll(".gpt-preset").forEach((p) => {
+  p.addEventListener("click", () => {
+    document.getElementById("gptTissue").value = p.dataset.tissue;
+    document.getElementById("gptGenes").value = p.dataset.genes;
+  });
+});
+
+document.getElementById("btnRunGpt").addEventListener("click", async () => {
+  const btn = document.getElementById("btnRunGpt");
+  btn.disabled = true;
+  btn.textContent = "零样本推理中...";
+  try {
+    const genes = document.getElementById("gptGenes").value.split(/[,\s]+/).filter(Boolean);
+    const resp = await fetch("/api/gptcelltype", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        genes,
+        tissue: document.getElementById("gptTissue").value.trim(),
+        model: document.getElementById("gptModel").value || null,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || "推理失败");
+    document.getElementById("gptResultBody").innerHTML = `
+      <div><b>模式与引擎：</b><code>${data.mode}</code> · <code>${data.model}</code> (${data.latency_sec}s)</div>
+      <div style="font-size:17px;margin:8px 0;"><b>推断细胞类型：</b>${data.predicted_cell_type} ${data.predicted_cell_type_zh ? `（${data.predicted_cell_type_zh}）` : ""} <span class="badge-ok">${data.confidence}</span></div>
+      <div><b>关键支撑基因：</b><code>${(data.key_supporting_genes || []).join(", ")}</code></div>
+      <div style="margin-top:8px;"><b>生物学机理解读：</b>${data.biological_rationale}</div>
+    `;
+  } catch (err) {
+    alert("命名推理失败: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "执行零样本基因命名";
+  }
+});
+
+// --- Tab 5: Experiment Summary & Figures ---
+async function loadBenchmarks() {
+  try {
+    const resp = await fetch("/api/summary");
+    const data = await resp.json();
+    const gallery = document.getElementById("figureGallery");
+    gallery.innerHTML = (data.figures || []).map((fig) => `
+      <div class="fig-card" onclick="openLightbox('${fig.url}', '${fig.name}')">
+        <img src="${fig.url}" alt="${fig.name}" loading="lazy" />
+        <p>${fig.name}</p>
+      </div>
+    `).join("") || "<p>尚未生成实验图表，请先运行实验与绘图脚本。</p>";
+
+    const tables = document.getElementById("benchTables");
+    const s = data.summary || {};
+    if (s.cross_platform_benchmarks && s.cross_platform_benchmarks.hpancreas) {
+      const rows = Object.entries(s.cross_platform_benchmarks.hpancreas).map(([name, m]) => `
+        <tr>
+          <td><b>${name}</b></td>
+          <td>${(m.accuracy * 100).toFixed(2)}%</td>
+          <td><b>${(m.macro_f1 * 100).toFixed(2)}%</b></td>
+          <td>${(m.rare_recall * 100).toFixed(2)}%</td>
+          <td>${m.scib_composite !== undefined ? m.scib_composite.toFixed(4) : "--"}</td>
+          <td>${m.train_sec}s</td>
+        </tr>
+      `).join("");
+      tables.innerHTML = `
+        <div class="card">
+          <div class="card-title">Human Pancreas 跨平台基准实测对比</div>
+          <table class="data-table">
+            <thead><tr><th>方法</th><th>Accuracy</th><th>Macro-F1</th><th>稀有细胞 Recall</th><th>scIB 综合分</th><th>耗时</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+window.openLightbox = (url, title) => {
+  document.getElementById("lightboxImg").src = url;
+  document.getElementById("lightboxCaption").textContent = title;
+  document.getElementById("lightbox").classList.remove("hidden");
+};
+document.getElementById("lightboxClose").addEventListener("click", () => {
+  document.getElementById("lightbox").classList.add("hidden");
+});
+document.getElementById("btnRefreshBench").addEventListener("click", loadBenchmarks);
+
+loadStatus();
+loadBenchmarks();

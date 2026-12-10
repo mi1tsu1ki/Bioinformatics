@@ -1,0 +1,1288 @@
+{
+  "evaluated_cell_types": [
+    "PP",
+    "PSC",
+    "acinar",
+    "alpha",
+    "beta",
+    "delta",
+    "ductal",
+    "endothelial",
+    "epsilon",
+    "mast"
+  ],
+  "offline_kb_baseline": {
+    "scbridge_genes": {
+      "accuracy": 0.9,
+      "correct": 9,
+      "total": 10,
+      "details": {
+        "PP": {
+          "genes": [
+            "PPY",
+            "SERTM1",
+            "TM4SF4",
+            "PTP4A3",
+            "CLU",
+            "ETV1",
+            "ALDH1A1",
+            "ID4",
+            "SCGB2A1",
+            "ATP1A1"
+          ],
+          "predicted": "pp",
+          "correct": true
+        },
+        "PSC": {
+          "genes": [
+            "COL1A1",
+            "COL1A2",
+            "COL3A1",
+            "BGN",
+            "COL6A3",
+            "TIMP3",
+            "CALD1",
+            "SFRP2",
+            "SPARC",
+            "PDGFRB"
+          ],
+          "predicted": "psc",
+          "correct": true
+        },
+        "acinar": {
+          "genes": [
+            "REG1A",
+            "PRSS1",
+            "REG1B",
+            "CPB1",
+            "CTRB2",
+            "CPA1",
+            "CELA3A",
+            "CTRB1",
+            "PNLIP",
+            "CPA2"
+          ],
+          "predicted": "acinar",
+          "correct": true
+        },
+        "alpha": {
+          "genes": [
+            "GCG",
+            "TM4SF4",
+            "ALDH1A1",
+            "CLU",
+            "IRX2",
+            "PDK4",
+            "LOXL4",
+            "GPX3",
+            "GLS",
+            "PCSK2"
+          ],
+          "predicted": "alpha",
+          "correct": true
+        },
+        "beta": {
+          "genes": [
+            "IAPP",
+            "PFKFB2",
+            "ADCYAP1",
+            "MEG3",
+            "HADH",
+            "ELMO1",
+            "CDKN1C",
+            "SORL1",
+            "FOS",
+            "CADM1"
+          ],
+          "predicted": "beta",
+          "correct": true
+        },
+        "delta": {
+          "genes": [
+            "RBP4",
+            "CLU",
+            "PCSK2",
+            "GPX3",
+            "SERPINA1",
+            "PAM",
+            "HADH",
+            "GCG",
+            "CADM1",
+            "TM4SF4"
+          ],
+          "predicted": "alpha",
+          "correct": false
+        },
+        "ductal": {
+          "genes": [
+            "SPP1",
+            "ANXA4",
+            "CFTR",
+            "TSPAN8",
+            "ATP1A1",
+            "MYL12B",
+            "SERPING1",
+            "ANXA2",
+            "TPM1",
+            "SLC4A4"
+          ],
+          "predicted": "ductal",
+          "correct": true
+        },
+        "endothelial": {
+          "genes": [
+            "FKBP1A",
+            "CLIC4",
+            "ID3",
+            "ESAM",
+            "CTSB",
+            "CNN3",
+            "MYL12A",
+            "STC1",
+            "PLS3",
+            "PLVAP"
+          ],
+          "predicted": "endothelial",
+          "correct": true
+        },
+        "epsilon": {
+          "genes": [
+            "GHRL",
+            "TM4SF4",
+            "CLU",
+            "ALDH1A1",
+            "TMEM176B",
+            "GPX3",
+            "PALLD",
+            "PCSK2",
+            "GLS",
+            "PEMT"
+          ],
+          "predicted": "epsilon",
+          "correct": true
+        },
+        "mast": {
+          "genes": [
+            "TPSAB1",
+            "CPA3",
+            "KIT",
+            "GATA2",
+            "ANXA1",
+            "HPGDS",
+            "MS4A2",
+            "RGS1",
+            "RAB27B",
+            "MSN"
+          ],
+          "predicted": "mast",
+          "correct": true
+        }
+      }
+    },
+    "mlp_genes": {
+      "accuracy": 1.0,
+      "correct": 10,
+      "total": 10,
+      "details": {
+        "PP": {
+          "genes": [
+            "PPY",
+            "CLU",
+            "ID2",
+            "PCSK2",
+            "AQP3",
+            "RBP1",
+            "ATP1A1",
+            "PLK2",
+            "AKAP12",
+            "TIMP1"
+          ],
+          "predicted": "gamma",
+          "correct": true
+        },
+        "PSC": {
+          "genes": [
+            "TIMP1",
+            "LUM",
+            "SFRP2",
+            "FAP",
+            "POSTN",
+            "BGN",
+            "PLIN2",
+            "IGFBP5",
+            "COL6A3",
+            "WNT5A"
+          ],
+          "predicted": "psc",
+          "correct": true
+        },
+        "acinar": {
+          "genes": [
+            "PRSS1",
+            "CPA2",
+            "CTRB2",
+            "AKR1C3",
+            "RNASE1",
+            "UGDH",
+            "LGALS2",
+            "MGST1",
+            "CXCL17",
+            "IFI30"
+          ],
+          "predicted": "acinar",
+          "correct": true
+        },
+        "alpha": {
+          "genes": [
+            "GCG",
+            "CLU",
+            "GPX3",
+            "TM4SF4",
+            "LOXL4",
+            "ALDH1A1",
+            "FABP5",
+            "PCSK2",
+            "FAP",
+            "MAFB"
+          ],
+          "predicted": "alpha",
+          "correct": true
+        },
+        "beta": {
+          "genes": [
+            "IAPP",
+            "HADH",
+            "ADCYAP1",
+            "MEG3",
+            "PEMT",
+            "PAPSS2",
+            "PFKFB2",
+            "ACTG1",
+            "CADM1",
+            "CDKN1C"
+          ],
+          "predicted": "beta",
+          "correct": true
+        },
+        "delta": {
+          "genes": [
+            "RBP4",
+            "LEPR",
+            "GPX3",
+            "RGS2",
+            "HHEX",
+            "BCHE",
+            "VMP1",
+            "TIMP1",
+            "SORL1",
+            "SERPINA1"
+          ],
+          "predicted": "delta",
+          "correct": true
+        },
+        "ductal": {
+          "genes": [
+            "LCN2",
+            "KRT19",
+            "C3",
+            "TM4SF1",
+            "ALDH1A3",
+            "SERPING1",
+            "CFTR",
+            "MYL12A",
+            "SLC4A4",
+            "CEACAM6"
+          ],
+          "predicted": "ductal",
+          "correct": true
+        },
+        "endothelial": {
+          "genes": [
+            "PLVAP",
+            "ENG",
+            "TSC22D1",
+            "SERPINE1",
+            "ESAM",
+            "ERG",
+            "TCF4",
+            "IGFBP4",
+            "HTRA1",
+            "MMP1"
+          ],
+          "predicted": "endothelial",
+          "correct": true
+        },
+        "epsilon": {
+          "genes": [
+            "GHRL",
+            "ACSL1",
+            "CLU",
+            "VTN",
+            "TM4SF4",
+            "ASAH1",
+            "DEFB1",
+            "KCTD12",
+            "MYL12B",
+            "CD59"
+          ],
+          "predicted": "epsilon",
+          "correct": true
+        },
+        "mast": {
+          "genes": [
+            "TPSAB1",
+            "LAPTM5",
+            "MS4A2",
+            "CAPG",
+            "CPA3",
+            "PTPN6",
+            "CLU",
+            "GATA2",
+            "SRGN",
+            "DUSP6"
+          ],
+          "predicted": "mast",
+          "correct": true
+        }
+      }
+    }
+  },
+  "ollama_32b_results": {
+    "qwen2.5:32b": {
+      "scbridge_genes": {
+        "accuracy": 0.6,
+        "correct": 6,
+        "total": 10,
+        "mean_latency_sec": 47.09,
+        "details": {
+          "PP": {
+            "genes": [
+              "PPY",
+              "SERTM1",
+              "TM4SF4",
+              "PTP4A3",
+              "CLU",
+              "ETV1",
+              "ALDH1A1",
+              "ID4",
+              "SCGB2A1",
+              "ATP1A1"
+            ],
+            "predicted": "PP",
+            "predicted_zh": "胰多肽细胞",
+            "correct": true,
+            "latency_sec": 59.71,
+            "rationale": "PPY是胰多肽细胞的标志性基因，SCGB2A1和CLU也与PP细胞的功能密切相关，这些基因的高表达强烈支持该细胞类型为胰多肽细胞。"
+          },
+          "PSC": {
+            "genes": [
+              "COL1A1",
+              "COL1A2",
+              "COL3A1",
+              "BGN",
+              "COL6A3",
+              "TIMP3",
+              "CALD1",
+              "SFRP2",
+              "SPARC",
+              "PDGFRB"
+            ],
+            "predicted": "PSC",
+            "predicted_zh": "胰星状细胞",
+            "correct": true,
+            "latency_sec": 48.01,
+            "rationale": "COL1A1, COL1A2, COL3A1 是胶原蛋白基因，这些基因在胰星状细胞中高度表达，表明细胞具有强烈的细胞外基质重塑和纤维化潜能，这是胰星状细胞的典型特征。"
+          },
+          "acinar": {
+            "genes": [
+              "REG1A",
+              "PRSS1",
+              "REG1B",
+              "CPB1",
+              "CTRB2",
+              "CPA1",
+              "CELA3A",
+              "CTRB1",
+              "PNLIP",
+              "CPA2"
+            ],
+            "predicted": "acinar",
+            "predicted_zh": "腺泡细胞",
+            "correct": true,
+            "latency_sec": 45.98,
+            "rationale": "REG1A、PRSS1 和 CPA1 基因是胰腺腺泡细胞的标志性基因，这些基因主要参与胰腺外分泌功能，编码胰腺酶原和胰腺蛋白酶，支持腺泡细胞的分泌功能。"
+          },
+          "alpha": {
+            "genes": [
+              "GCG",
+              "TM4SF4",
+              "ALDH1A1",
+              "CLU",
+              "IRX2",
+              "PDK4",
+              "LOXL4",
+              "GPX3",
+              "GLS",
+              "PCSK2"
+            ],
+            "predicted": "alpha",
+            "predicted_zh": "α细胞",
+            "correct": true,
+            "latency_sec": 49.18,
+            "rationale": "GCG（胰高血糖素）是α细胞的标志性基因，TM4SF4和ALDH1A1在α细胞中也有高表达，这些基因共同支持该细胞类型为胰腺中的α细胞，主要负责胰高血糖素的分泌，调节血糖水平。"
+          },
+          "beta": {
+            "genes": [
+              "IAPP",
+              "PFKFB2",
+              "ADCYAP1",
+              "MEG3",
+              "HADH",
+              "ELMO1",
+              "CDKN1C",
+              "SORL1",
+              "FOS",
+              "CADM1"
+            ],
+            "predicted": "PP",
+            "predicted_zh": "胰多肽细胞",
+            "correct": false,
+            "latency_sec": 45.32,
+            "rationale": "IAPP是胰多肽细胞的标志性基因，ADCYAP1和CADM1也在胰多肽细胞中高度表达，这些基因共同支持胰多肽细胞的特异性功能，如调节胰腺分泌和细胞间通讯。"
+          },
+          "delta": {
+            "genes": [
+              "RBP4",
+              "CLU",
+              "PCSK2",
+              "GPX3",
+              "SERPINA1",
+              "PAM",
+              "HADH",
+              "GCG",
+              "CADM1",
+              "TM4SF4"
+            ],
+            "predicted": "alpha",
+            "predicted_zh": "α细胞",
+            "correct": false,
+            "latency_sec": 44.73,
+            "rationale": "GCG（胰高血糖素）是α细胞的标志性基因，RBP4和CLU在α细胞中也高度表达，这些基因共同指示该细胞类型为胰腺中的α细胞，主要负责胰高血糖素的分泌，调节血糖水平。"
+          },
+          "ductal": {
+            "genes": [
+              "SPP1",
+              "ANXA4",
+              "CFTR",
+              "TSPAN8",
+              "ATP1A1",
+              "MYL12B",
+              "SERPING1",
+              "ANXA2",
+              "TPM1",
+              "SLC4A4"
+            ],
+            "predicted": "ductal",
+            "predicted_zh": "导管细胞",
+            "correct": true,
+            "latency_sec": 46.64,
+            "rationale": "SPP1和ANXA4在导管细胞中高度表达，参与细胞外基质的调节和细胞粘附。CFTR在导管细胞中也高度表达，参与离子和水分的转运，这些基因共同支持导管细胞的鉴定。"
+          },
+          "endothelial": {
+            "genes": [
+              "FKBP1A",
+              "CLIC4",
+              "ID3",
+              "ESAM",
+              "CTSB",
+              "CNN3",
+              "MYL12A",
+              "STC1",
+              "PLS3",
+              "PLVAP"
+            ],
+            "predicted": "endothelial",
+            "predicted_zh": "内皮细胞",
+            "correct": true,
+            "latency_sec": 40.51,
+            "rationale": "ESAM和PLVAP是内皮细胞的特异性标志基因，CNN3参与细胞骨架的形成，这些基因的高表达强烈支持该细胞类型为内皮细胞。"
+          },
+          "epsilon": {
+            "genes": [
+              "GHRL",
+              "TM4SF4",
+              "CLU",
+              "ALDH1A1",
+              "TMEM176B",
+              "GPX3",
+              "PALLD",
+              "PCSK2",
+              "GLS",
+              "PEMT"
+            ],
+            "predicted": "PP",
+            "predicted_zh": "胰多肽细胞",
+            "correct": false,
+            "latency_sec": 45.42,
+            "rationale": "GHRL（生长激素释放激素）和CLU（簇集素）是PP细胞的标志性基因，PALLD（Palladin）也与PP细胞功能相关，这些基因的高表达强烈支持该细胞类型为胰多肽细胞。"
+          },
+          "mast": {
+            "genes": [
+              "TPSAB1",
+              "CPA3",
+              "KIT",
+              "GATA2",
+              "ANXA1",
+              "HPGDS",
+              "MS4A2",
+              "RGS1",
+              "RAB27B",
+              "MSN"
+            ],
+            "predicted": "PP",
+            "predicted_zh": "胰多肽细胞",
+            "correct": false,
+            "latency_sec": 45.35,
+            "rationale": "TPSAB1和CPA3是胰腺多肽细胞（PP细胞）的特异性标志基因，KIT在PP细胞的发育和功能中也起重要作用，这些基因的高表达强烈支持该细胞类型为胰多肽细胞。"
+          }
+        }
+      },
+      "mlp_genes": {
+        "accuracy": 0.5,
+        "correct": 5,
+        "total": 10,
+        "mean_latency_sec": 43.58,
+        "details": {
+          "PP": {
+            "genes": [
+              "PPY",
+              "CLU",
+              "ID2",
+              "PCSK2",
+              "AQP3",
+              "RBP1",
+              "ATP1A1",
+              "PLK2",
+              "AKAP12",
+              "TIMP1"
+            ],
+            "predicted": "PP",
+            "predicted_zh": "胰多肽细胞",
+            "correct": true,
+            "latency_sec": 40.45,
+            "rationale": "PPY是胰多肽细胞的标志性基因，CLU和ID2也与PP细胞的功能密切相关，表明这些细胞主要参与胰腺内分泌功能，分泌胰多肽调节胃肠道活动。"
+          },
+          "PSC": {
+            "genes": [
+              "TIMP1",
+              "LUM",
+              "SFRP2",
+              "FAP",
+              "POSTN",
+              "BGN",
+              "PLIN2",
+              "IGFBP5",
+              "COL6A3",
+              "WNT5A"
+            ],
+            "predicted": "PSC",
+            "predicted_zh": "胰腺星状细胞",
+            "correct": true,
+            "latency_sec": 44.96,
+            "rationale": "TIMP1、LUM和POSTN是胰腺星状细胞（PSC）的关键标志基因，这些基因在PSC的激活和纤维化过程中起重要作用，表明该细胞类型与胰腺纤维化相关。"
+          },
+          "acinar": {
+            "genes": [
+              "PRSS1",
+              "CPA2",
+              "CTRB2",
+              "AKR1C3",
+              "RNASE1",
+              "UGDH",
+              "LGALS2",
+              "MGST1",
+              "CXCL17",
+              "IFI30"
+            ],
+            "predicted": "acinar",
+            "predicted_zh": "腺泡细胞",
+            "correct": true,
+            "latency_sec": 41.62,
+            "rationale": "PRSS1、CPA2和CTRB2是胰腺腺泡细胞中高度表达的消化酶基因，这些基因的高表达强烈指示该细胞类型为腺泡细胞。"
+          },
+          "alpha": {
+            "genes": [
+              "GCG",
+              "CLU",
+              "GPX3",
+              "TM4SF4",
+              "LOXL4",
+              "ALDH1A1",
+              "FABP5",
+              "PCSK2",
+              "FAP",
+              "MAFB"
+            ],
+            "predicted": "PP",
+            "predicted_zh": "胰多肽细胞",
+            "correct": false,
+            "latency_sec": 42.63,
+            "rationale": "GCG（胰多肽）是PP细胞的标志性基因，CLU和GPX3在PP细胞中也高度表达，这些基因共同支持PP细胞的预测，表明该细胞类型主要参与胰腺内分泌功能。"
+          },
+          "beta": {
+            "genes": [
+              "IAPP",
+              "HADH",
+              "ADCYAP1",
+              "MEG3",
+              "PEMT",
+              "PAPSS2",
+              "PFKFB2",
+              "ACTG1",
+              "CADM1",
+              "CDKN1C"
+            ],
+            "predicted": "PP",
+            "predicted_zh": "胰多肽细胞",
+            "correct": false,
+            "latency_sec": 44.7,
+            "rationale": "IAPP是胰多肽细胞的标志性基因，ADCYAP1参与调节胰腺内分泌细胞的生长和分化，CADM1在胰腺内分泌细胞中表达，这些基因共同支持该细胞类型为胰多肽细胞。"
+          },
+          "delta": {
+            "genes": [
+              "RBP4",
+              "LEPR",
+              "GPX3",
+              "RGS2",
+              "HHEX",
+              "BCHE",
+              "VMP1",
+              "TIMP1",
+              "SORL1",
+              "SERPINA1"
+            ],
+            "predicted": "acinar",
+            "predicted_zh": "胰腺腺泡细胞",
+            "correct": false,
+            "latency_sec": 43.74,
+            "rationale": "GPX3和BCHE是胰腺腺泡细胞中高度表达的基因，参与胰腺消化酶的生成和分泌。VMP1与腺泡细胞的自噬过程相关，进一步支持该细胞类型。"
+          },
+          "ductal": {
+            "genes": [
+              "LCN2",
+              "KRT19",
+              "C3",
+              "TM4SF1",
+              "ALDH1A3",
+              "SERPING1",
+              "CFTR",
+              "MYL12A",
+              "SLC4A4",
+              "CEACAM6"
+            ],
+            "predicted": "ductal",
+            "predicted_zh": "导管细胞",
+            "correct": true,
+            "latency_sec": 44.04,
+            "rationale": "KRT19和CEACAM6是导管细胞的标志性基因，CFTR在导管细胞中高度表达，参与离子转运。这些基因的高表达强烈支持该细胞类型为导管细胞。"
+          },
+          "endothelial": {
+            "genes": [
+              "PLVAP",
+              "ENG",
+              "TSC22D1",
+              "SERPINE1",
+              "ESAM",
+              "ERG",
+              "TCF4",
+              "IGFBP4",
+              "HTRA1",
+              "MMP1"
+            ],
+            "predicted": "endothelial",
+            "predicted_zh": "内皮细胞",
+            "correct": true,
+            "latency_sec": 39.93,
+            "rationale": "PLVAP、ENG和ESAM是内皮细胞的标志性基因，参与维持血管结构和功能。这些基因的高表达强烈支持该细胞类型为内皮细胞。"
+          },
+          "epsilon": {
+            "genes": [
+              "GHRL",
+              "ACSL1",
+              "CLU",
+              "VTN",
+              "TM4SF4",
+              "ASAH1",
+              "DEFB1",
+              "KCTD12",
+              "MYL12B",
+              "CD59"
+            ],
+            "predicted": "acinar",
+            "predicted_zh": "胰腺腺泡细胞",
+            "correct": false,
+            "latency_sec": 50.62,
+            "rationale": "GHRL（生长激素释放激素）和VTN（前清蛋白）是胰腺腺泡细胞的标志基因，ASAH1（酸性鞘磷脂酶）在腺泡细胞中高度表达，参与脂质代谢。这些基因的高表达表明细胞类型为胰腺腺泡细胞。"
+          },
+          "mast": {
+            "genes": [
+              "TPSAB1",
+              "LAPTM5",
+              "MS4A2",
+              "CAPG",
+              "CPA3",
+              "PTPN6",
+              "CLU",
+              "GATA2",
+              "SRGN",
+              "DUSP6"
+            ],
+            "predicted": "PP",
+            "predicted_zh": "胰多肽细胞",
+            "correct": false,
+            "latency_sec": 43.12,
+            "rationale": "TPSAB1和CPA3是胰腺多肽细胞的特异性标志基因，CLU则参与细胞保护和信号传导，这些基因的高表达强烈支持该细胞类型为胰多肽细胞。"
+          }
+        }
+      },
+      "open_set_unseen_delta_naming": {
+        "mode": "ollama_llm",
+        "model": "qwen2.5:32b",
+        "predicted_cell_type": "Acinar cells",
+        "predicted_cell_type_zh": "腺泡细胞",
+        "confidence": "high",
+        "key_supporting_genes": [
+          "RNASE1",
+          "DUOXA2",
+          "CD9"
+        ],
+        "biological_rationale": "RNASE1和DUOXA2是胰腺腺泡细胞的标志性基因，参与消化酶的分泌。CD9在腺泡细胞中高表达，与细胞间相互作用和分泌功能相关。这些基因的高表达强烈支持该细胞类型为腺泡细胞。",
+        "offline_candidates": [
+          {
+            "cell_type": "macro_lyve1",
+            "score": 0.272,
+            "matched_markers": [
+              "RNASE1"
+            ],
+            "primary_hits": [],
+            "description_zh": "macro_lyve1 细胞群（基于经典标記基因匹配）"
+          },
+          {
+            "cell_type": "mono_cd16",
+            "score": 0.2438,
+            "matched_markers": [
+              "IFITM3"
+            ],
+            "primary_hits": [],
+            "description_zh": "mono_cd16 细胞群（基于经典标記基因匹配）"
+          },
+          {
+            "cell_type": "cd16+ monocytes",
+            "score": 0.2181,
+            "matched_markers": [
+              "IFITM3"
+            ],
+            "primary_hits": [],
+            "description_zh": "cd16+ monocytes 细胞群（基于经典标記基因匹配）"
+          }
+        ],
+        "latency_sec": 48.62,
+        "truth": "delta",
+        "correct": false,
+        "input_degs": [
+          "CD9",
+          "DUOXA2",
+          "RNASE1",
+          "IFITM3",
+          "IL32",
+          "TFPI",
+          "AKR1C3",
+          "MYL12A",
+          "C3",
+          "SOX4",
+          "SDC4",
+          "DHRS3"
+        ]
+      },
+      "double_knockout_reasoning": {
+        "mode": "ollama_llm",
+        "model": "qwen2.5:32b",
+        "summary_zh": "在人胰岛β细胞中虚拟敲除IAPP和HADH基因导致潜在表示空间状态漂移Δz为0.3236，细胞身份置信度显著下降13.82%。下游基因ATP1A1, TFF3, BHLHE41, PDIA4, CLDN3, BCHE, PGM1, PRCP的共表达模式显著改变，表明这些基因可能参与了胰岛素分泌和细胞身份维持的关键调控网络。",
+        "pathway_keywords": [
+          "胰岛素分泌",
+          "细胞身份维持",
+          "基因共表达网络"
+        ],
+        "latency_sec": 54.25
+      }
+    },
+    "deepseek-r1:32b": {
+      "scbridge_genes": {
+        "accuracy": 0.6,
+        "correct": 6,
+        "total": 10,
+        "mean_latency_sec": 219.35,
+        "details": {
+          "PP": {
+            "genes": [
+              "PPY",
+              "SERTM1",
+              "TM4SF4",
+              "PTP4A3",
+              "CLU",
+              "ETV1",
+              "ALDH1A1",
+              "ID4",
+              "SCGB2A1",
+              "ATP1A1"
+            ],
+            "predicted": "alpha",
+            "predicted_zh": "α细胞",
+            "correct": false,
+            "latency_sec": 179.46,
+            "rationale": "PPY是α细胞的标志基因，编码胰高血糖素；SERTM1和TM4SF4与内分泌细胞功能相关，支持α细胞的识别。这些基因共同表明细胞类型为胰岛α细胞，负责分泌胰高血糖素。"
+          },
+          "PSC": {
+            "genes": [
+              "COL1A1",
+              "COL1A2",
+              "COL3A1",
+              "BGN",
+              "COL6A3",
+              "TIMP3",
+              "CALD1",
+              "SFRP2",
+              "SPARC",
+              "PDGFRB"
+            ],
+            "predicted": "fibroblast",
+            "predicted_zh": "成纤维细胞",
+            "correct": true,
+            "latency_sec": 242.85,
+            "rationale": "COL1A1、COL1A2和COL3A1是胶原蛋白的关键组成成分，这些基因在成纤维细胞中高度表达，表明该细胞类型参与细胞外基质的生成和组织修复。"
+          },
+          "acinar": {
+            "genes": [
+              "REG1A",
+              "PRSS1",
+              "REG1B",
+              "CPB1",
+              "CTRB2",
+              "CPA1",
+              "CELA3A",
+              "CTRB1",
+              "PNLIP",
+              "CPA2"
+            ],
+            "predicted": "acinar",
+            "predicted_zh": "浆液性腺泡细胞",
+            "correct": true,
+            "latency_sec": 184.16,
+            "rationale": "REG1A、PRSS1和CPA1是胰腺外分泌细胞中浆液性腺泡细胞的标志基因，这些基因编码消化酶及其相关蛋白，参与胰腺的外分泌功能。"
+          },
+          "alpha": {
+            "genes": [
+              "GCG",
+              "TM4SF4",
+              "ALDH1A1",
+              "CLU",
+              "IRX2",
+              "PDK4",
+              "LOXL4",
+              "GPX3",
+              "GLS",
+              "PCSK2"
+            ],
+            "predicted": "alpha",
+            "predicted_zh": "α细胞",
+            "correct": true,
+            "latency_sec": 223.95,
+            "rationale": "GCG是α细胞的标志基因，编码胰高血糖素，参与血糖调节。TM4SF4和ALDH1A1在胰岛细胞中表达，支持α细胞的分化和功能。这些基因共同表明细胞类型为α细胞，参与胰岛内分泌功能。"
+          },
+          "beta": {
+            "genes": [
+              "IAPP",
+              "PFKFB2",
+              "ADCYAP1",
+              "MEG3",
+              "HADH",
+              "ELMO1",
+              "CDKN1C",
+              "SORL1",
+              "FOS",
+              "CADM1"
+            ],
+            "predicted": "beta",
+            "predicted_zh": "胰岛β细胞",
+            "correct": true,
+            "latency_sec": 214.5,
+            "rationale": "IAPP是胰岛β细胞的特异性标志物，PFKFB2参与糖酵解，ADCYAP1与cAMP信号通路相关，这些基因共同支持该细胞类型为胰岛β细胞，涉及胰岛素分泌和代谢调节。"
+          },
+          "delta": {
+            "genes": [
+              "RBP4",
+              "CLU",
+              "PCSK2",
+              "GPX3",
+              "SERPINA1",
+              "PAM",
+              "HADH",
+              "GCG",
+              "CADM1",
+              "TM4SF4"
+            ],
+            "predicted": "alpha",
+            "predicted_zh": "α细胞",
+            "correct": false,
+            "latency_sec": 288.7,
+            "rationale": "GCG是α细胞的特异性标志物，PAM和PCSK2在胰腺中高度表达，支持α细胞的分类。"
+          },
+          "ductal": {
+            "genes": [
+              "SPP1",
+              "ANXA4",
+              "CFTR",
+              "TSPAN8",
+              "ATP1A1",
+              "MYL12B",
+              "SERPING1",
+              "ANXA2",
+              "TPM1",
+              "SLC4A4"
+            ],
+            "predicted": "ductal",
+            "predicted_zh": "导管细胞",
+            "correct": true,
+            "latency_sec": 230.69,
+            "rationale": "ANXA4和ANXA2是导管细胞的标志基因，CFTR和SLC4A4与导管细胞的分泌功能相关，这些基因共同支持导管细胞的特征。"
+          },
+          "endothelial": {
+            "genes": [
+              "FKBP1A",
+              "CLIC4",
+              "ID3",
+              "ESAM",
+              "CTSB",
+              "CNN3",
+              "MYL12A",
+              "STC1",
+              "PLS3",
+              "PLVAP"
+            ],
+            "predicted": "endothelial",
+            "predicted_zh": "内皮细胞",
+            "correct": true,
+            "latency_sec": 188.53,
+            "rationale": "FKBP1A和CLIC4是内皮细胞的特异性标志基因，ESAM在内皮细胞中高度表达，这些基因共同支持内皮细胞的鉴定。内皮细胞构成血管内壁，参与调节血管通透性和炎症反应。"
+          },
+          "epsilon": {
+            "genes": [
+              "GHRL",
+              "TM4SF4",
+              "CLU",
+              "ALDH1A1",
+              "TMEM176B",
+              "GPX3",
+              "PALLD",
+              "PCSK2",
+              "GLS",
+              "PEMT"
+            ],
+            "predicted": "beta",
+            "predicted_zh": "胰岛β细胞",
+            "correct": false,
+            "latency_sec": 231.13,
+            "rationale": "GHRL、ALDH1A1和GPX3是胰岛β细胞的标志基因，这些基因在β细胞中高度表达，参与抗氧化、蛋白质加工和代谢调节，支持β细胞的功能和代谢活动。"
+          },
+          "mast": {
+            "genes": [
+              "TPSAB1",
+              "CPA3",
+              "KIT",
+              "GATA2",
+              "ANXA1",
+              "HPGDS",
+              "MS4A2",
+              "RGS1",
+              "RAB27B",
+              "MSN"
+            ],
+            "predicted": "PSC",
+            "predicted_zh": "胰岛干细胞",
+            "correct": false,
+            "latency_sec": 209.54,
+            "rationale": "TPSAB1和CPA3分别与胰腺内分泌和外分泌细胞相关，KIT基因在干细胞中表达。这些基因组合提示细胞可能处于未分化或干细胞状态，符合胰岛干细胞的特征。"
+          }
+        }
+      },
+      "mlp_genes": {
+        "accuracy": 0.7,
+        "correct": 7,
+        "total": 10,
+        "mean_latency_sec": 220.98,
+        "details": {
+          "PP": {
+            "genes": [
+              "PPY",
+              "CLU",
+              "ID2",
+              "PCSK2",
+              "AQP3",
+              "RBP1",
+              "ATP1A1",
+              "PLK2",
+              "AKAP12",
+              "TIMP1"
+            ],
+            "predicted": "alpha",
+            "predicted_zh": "胰高血糖素细胞",
+            "correct": false,
+            "latency_sec": 253.72,
+            "rationale": "PPY（胰多肽）和 PCSK2（前蛋白转化酶）是胰高血糖素细胞的标志基因，AQP3（水通道蛋白3）在胰腺导管细胞中也有表达，但结合组织背景为胰腺，这些基因共同支持alpha细胞的特征。"
+          },
+          "PSC": {
+            "genes": [
+              "TIMP1",
+              "LUM",
+              "SFRP2",
+              "FAP",
+              "POSTN",
+              "BGN",
+              "PLIN2",
+              "IGFBP5",
+              "COL6A3",
+              "WNT5A"
+            ],
+            "predicted": "PSC",
+            "predicted_zh": "胰腺星状细胞",
+            "correct": true,
+            "latency_sec": 157.69,
+            "rationale": "TIMP1、LUM和SFRP2是胰腺星状细胞（PSC）的标志基因，这些基因在PSC中高度表达，参与细胞外基质的重塑和纤维化过程，表明该细胞类型与胰腺的修复和纤维化反应密切相关。"
+          },
+          "acinar": {
+            "genes": [
+              "PRSS1",
+              "CPA2",
+              "CTRB2",
+              "AKR1C3",
+              "RNASE1",
+              "UGDH",
+              "LGALS2",
+              "MGST1",
+              "CXCL17",
+              "IFI30"
+            ],
+            "predicted": "acinar",
+            "predicted_zh": "胰腺外分泌细胞",
+            "correct": true,
+            "latency_sec": 258.34,
+            "rationale": "PRSS1、CPA2和CTRb2是胰腺外分泌细胞的标志基因，这些基因在胰腺外分泌细胞中高度表达，参与消化酶的合成和分泌，明确指向胰腺外分泌细胞类型。"
+          },
+          "alpha": {
+            "genes": [
+              "GCG",
+              "CLU",
+              "GPX3",
+              "TM4SF4",
+              "LOXL4",
+              "ALDH1A1",
+              "FABP5",
+              "PCSK2",
+              "FAP",
+              "MAFB"
+            ],
+            "predicted": "alpha",
+            "predicted_zh": "α细胞",
+            "correct": true,
+            "latency_sec": 183.74,
+            "rationale": "GCG是α细胞的标志基因，编码胰高血糖素，参与血糖调节。CLU和GPX3在α细胞中高度表达，分别参与细胞应激反应和抗氧化功能，支持α细胞的特征。"
+          },
+          "beta": {
+            "genes": [
+              "IAPP",
+              "HADH",
+              "ADCYAP1",
+              "MEG3",
+              "PEMT",
+              "PAPSS2",
+              "PFKFB2",
+              "ACTG1",
+              "CADM1",
+              "CDKN1C"
+            ],
+            "predicted": "beta",
+            "predicted_zh": "胰岛β细胞",
+            "correct": true,
+            "latency_sec": 212.15,
+            "rationale": "IAPP是胰岛β细胞的标志基因，参与胰岛素分泌和β细胞功能；HADH与脂肪酸代谢相关，可能在β细胞中发挥作用；ADCYAP1涉及cAMP信号通路，可能与激素分泌有关。这些基因共同支持该细胞类型为胰岛β细胞。"
+          },
+          "delta": {
+            "genes": [
+              "RBP4",
+              "LEPR",
+              "GPX3",
+              "RGS2",
+              "HHEX",
+              "BCHE",
+              "VMP1",
+              "TIMP1",
+              "SORL1",
+              "SERPINA1"
+            ],
+            "predicted": "PP",
+            "predicted_zh": "脂肪细胞",
+            "correct": false,
+            "latency_sec": 160.7,
+            "rationale": "RBP4和LEPR是脂肪细胞的标志基因，分别参与脂肪生成和能量代谢。GPX3在脂肪细胞中高度表达，具有抗氧化功能。这些基因共同表明细胞类型为脂肪细胞。"
+          },
+          "ductal": {
+            "genes": [
+              "LCN2",
+              "KRT19",
+              "C3",
+              "TM4SF1",
+              "ALDH1A3",
+              "SERPING1",
+              "CFTR",
+              "MYL12A",
+              "SLC4A4",
+              "CEACAM6"
+            ],
+            "predicted": "ductal",
+            "predicted_zh": "导管细胞",
+            "correct": true,
+            "latency_sec": 197.72,
+            "rationale": "LCN2和KRT19是导管细胞的标志基因，CFTR在导管细胞中高度表达，这些基因共同支持导管细胞的特征，如离子运输和上皮细胞功能。"
+          },
+          "endothelial": {
+            "genes": [
+              "PLVAP",
+              "ENG",
+              "TSC22D1",
+              "SERPINE1",
+              "ESAM",
+              "ERG",
+              "TCF4",
+              "IGFBP4",
+              "HTRA1",
+              "MMP1"
+            ],
+            "predicted": "endothelial",
+            "predicted_zh": "内皮细胞",
+            "correct": true,
+            "latency_sec": 221.89,
+            "rationale": "PLVAP和ENG是内皮细胞的标志基因，参与血管生成和通透性调节。TSC22D1在内皮细胞中高度表达，参与细胞增殖和迁移。这些基因共同表明细胞类型为内皮细胞，与血管生成和内皮功能密切相关。"
+          },
+          "epsilon": {
+            "genes": [
+              "GHRL",
+              "ACSL1",
+              "CLU",
+              "VTN",
+              "TM4SF4",
+              "ASAH1",
+              "DEFB1",
+              "KCTD12",
+              "MYL12B",
+              "CD59"
+            ],
+            "predicted": "epsilon",
+            "predicted_zh": "",
+            "correct": true,
+            "latency_sec": 300.56,
+            "rationale": "胰岛 ε 细胞（极稀有内分泌细胞，分泌饥饿素 GHRL）"
+          },
+          "mast": {
+            "genes": [
+              "TPSAB1",
+              "LAPTM5",
+              "MS4A2",
+              "CAPG",
+              "CPA3",
+              "PTPN6",
+              "CLU",
+              "GATA2",
+              "SRGN",
+              "DUSP6"
+            ],
+            "predicted": "beta",
+            "predicted_zh": "β细胞",
+            "correct": false,
+            "latency_sec": 263.26,
+            "rationale": "TPSAB1和LAPTM5是β细胞的标志基因，CPA3在胰腺外分泌细胞中表达，但综合考虑，这些基因主要支持β细胞的特征，包括胰岛素分泌和细胞代谢。"
+          }
+        }
+      },
+      "open_set_unseen_delta_naming": {
+        "mode": "ollama_llm",
+        "model": "deepseek-r1:32b",
+        "predicted_cell_type": "Pancreatic Exocrine Cells",
+        "predicted_cell_type_zh": "胰腺外分泌细胞",
+        "confidence": "high",
+        "key_supporting_genes": [
+          "CD9",
+          "DUOXA2",
+          "RNASE1"
+        ],
+        "biological_rationale": "CD9是上皮细胞的标志物，DUOXA2和RNASE1是胰腺外分泌细胞的特征性基因，参与消化酶的分泌和细胞外基质的维持。这些基因共同表明细胞类型为胰腺外分泌细胞，主要功能为分泌消化酶和维持胰腺导管结构。",
+        "offline_candidates": [
+          {
+            "cell_type": "macro_lyve1",
+            "score": 0.272,
+            "matched_markers": [
+              "RNASE1"
+            ],
+            "primary_hits": [],
+            "description_zh": "macro_lyve1 细胞群（基于经典标記基因匹配）"
+          },
+          {
+            "cell_type": "mono_cd16",
+            "score": 0.2438,
+            "matched_markers": [
+              "IFITM3"
+            ],
+            "primary_hits": [],
+            "description_zh": "mono_cd16 细胞群（基于经典标記基因匹配）"
+          },
+          {
+            "cell_type": "cd16+ monocytes",
+            "score": 0.2181,
+            "matched_markers": [
+              "IFITM3"
+            ],
+            "primary_hits": [],
+            "description_zh": "cd16+ monocytes 细胞群（基于经典标記基因匹配）"
+          }
+        ],
+        "latency_sec": 190.54,
+        "truth": "delta",
+        "correct": false,
+        "input_degs": [
+          "CD9",
+          "DUOXA2",
+          "RNASE1",
+          "IFITM3",
+          "IL32",
+          "TFPI",
+          "AKR1C3",
+          "MYL12A",
+          "C3",
+          "SOX4",
+          "SDC4",
+          "DHRS3"
+        ]
+      },
+      "double_knockout_reasoning": {
+        "mode": "ollama_llm",
+        "model": "deepseek-r1:32b",
+        "summary_zh": "虚拟敲除IAPP和HADH基因导致胰腺β细胞身份置信度显著下降（-13.82%），表明细胞身份和功能可能受到干扰。潜在表示空间状态漂移（Δz=0.3236）提示细胞状态发生显著变化。下游基因ATP1A1、TFF3、BHLHE41、PDIA4、CLDN3、BCHE、PGM1和PRCP的表达变化表明，敲除可能影响细胞应激反应、代谢调控和细胞屏障功能。这些变化可能与β细胞功能障碍和糖尿病相关通路有关。",
+        "pathway_keywords": [
+          "β细胞功能",
+          "内质网应激",
+          "代谢调控"
+        ],
+        "latency_sec": 213.12
+      }
+    }
+  }
+}
