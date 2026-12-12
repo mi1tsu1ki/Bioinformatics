@@ -550,18 +550,30 @@ document.getElementById("btnRunGpt").addEventListener("click", async () => {
   }
 });
 
+const FIGURE_TITLES = {
+  "fig1_cross_platform_benchmarks.png": "图 1 · 三器官跨平台与跨队列基准对比",
+  "fig2_ablation_and_scaling.png": "图 2 · 14 组系统消融与三档模型缩放律",
+  "fig3_few_shot_and_pretrain_curves.png": "图 3 · Stage-1 重建收敛与少样本迁移曲线",
+  "fig4_umap_alignment_hpancreas.png": "图 4 · Human Pancreas 校正前后 UMAP 对齐",
+  "fig5_marker_attribution_and_dotplot.png": "图 5 · 标志基因归因命中率与表达点图",
+  "fig6_in_silico_knockout_and_synergy.png": "图 6 · 虚拟基因敲除富集与双基因超加性协同",
+  "fig7_openset_and_gptcelltype_32b.png": "图 7 · 开放集留出检测与本地 32B GPTCelltype 评测",
+};
+
 // --- Tab 5: Experiment Summary & Figures ---
 async function loadBenchmarks() {
   try {
     const resp = await fetch("/api/summary", { cache: "no-store" });
     const data = await resp.json();
     const gallery = document.getElementById("figureGallery");
-    gallery.innerHTML = (data.figures || []).map((fig) => `
-      <div class="fig-card" onclick="openLightbox('${fig.url}', '${fig.name}')">
-        <img src="${fig.url}" alt="${fig.name}" loading="lazy" />
-        <p>${fig.name}</p>
-      </div>
-    `).join("") || "<p>尚未生成实验图表，请先运行实验与绘图脚本。</p>";
+    gallery.innerHTML = (data.figures || []).map((fig) => {
+      const label = FIGURE_TITLES[fig.name] || fig.name;
+      return `
+      <div class="fig-card" onclick="openLightbox('${fig.url}', '${label}')">
+        <div class="fig-thumb"><img src="${fig.url}" alt="${label}" loading="lazy" /></div>
+        <p><span>${label}</span><span class="fig-sub">点击放大</span></p>
+      </div>`;
+    }).join("") || "<p>尚未生成实验图表，请先运行实验与绘图脚本。</p>";
 
     const tables = document.getElementById("benchTables");
     const s = data.summary || {};

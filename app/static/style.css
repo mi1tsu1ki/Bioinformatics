@@ -685,32 +685,65 @@ table.data-table tr.row-highlight {
   display: grid;
   grid-template-columns: repeat(2, minmax(300px, 1fr));
   gap: 16px;
+  align-items: stretch;
 }
 
 .fig-card {
   background: #fafcfe;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px;
-  cursor: pointer;
-  transition: border-color 0.15s, transform 0.15s;
+  padding: 12px;
+  cursor: zoom-in;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
 .fig-card:hover {
   border-color: var(--primary);
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 98, 181, 0.1);
 }
 
-.fig-card img {
+.fig-thumb {
   width: 100%;
-  border-radius: 6px;
+  height: 290px;
+  background: #ffffff;
+  border: 1px solid #e6edf5;
+  border-radius: 7px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.fig-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   display: block;
 }
 
 .fig-card p {
-  margin: 8px 4px 2px;
-  font-size: 0.8rem;
+  margin: 0 2px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.fig-card p span.fig-sub {
+  font-size: 0.74rem;
+  font-weight: 400;
   color: var(--muted);
+  font-family: "Consolas", ui-monospace, monospace;
 }
 
 /* --- Lightbox --- */
