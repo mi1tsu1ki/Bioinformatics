@@ -1,15 +1,15 @@
 const PALETTE = [
-  "#0f766e", "#2563eb", "#7c3aed", "#d97706", "#dc2626",
-  "#059669", "#db2777", "#0284c7", "#65a30d", "#9333ea",
-  "#ea580c", "#4f46e5", "#0d9488", "#be123c", "#475569", "#ca8a04"
+  "#0f62b5", "#e05a2b", "#138a59", "#7c3aed", "#d97706",
+  "#0284c7", "#db2777", "#65a30d", "#9333ea", "#dc2626",
+  "#0d9488", "#4f46e5", "#ea580c", "#be123c", "#475569", "#ca8a04"
 ];
 
 let lastAtlasData = null;
 
 // --- Tab navigation ---
-document.querySelectorAll(".nav-btn").forEach((btn) => {
+document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
@@ -18,7 +18,9 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
 
 // --- Hardware & System Status ---
 async function loadStatus() {
-  const box = document.querySelector("#hwCard .hw-body");
+  const gpuPill = document.getElementById("gpu-pill");
+  const ollamaPill = document.getElementById("ollama-pill");
+  const banner = document.getElementById("hwBanner");
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
@@ -27,21 +29,34 @@ async function loadStatus() {
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const st = await resp.json();
     const hw = st.hardware;
-    box.innerHTML = `
-      <div><b>设备：</b>${hw.device_name}</div>
-      <div><b>后端：</b>${hw.device.toUpperCase()} · RAM ${hw.system_ram_gb} GB${hw.vram_gb ? ` · VRAM ${hw.vram_gb} GB` : ""}</div>
-      <div><b>推荐档位：</b><code>${hw.recommended_tier}</code></div>
-      <div><b>已载入权重：</b>${st.checkpoints.length} 个</div>
-      <div><b>本地 Ollama：</b>${st.ollama_available ? `可用 (${st.ollama_models.slice(0, 3).join(", ")})` : "离线（自动启用标志基因库）"}</div>
-    `;
+
+    const vramText = hw.vram_gb ? ` (${hw.vram_gb.toFixed(1)} GB)` : "";
+    gpuPill.textContent = `${hw.device.toUpperCase()}: ${hw.device_name}${vramText}`;
+    gpuPill.className = hw.device === "cpu" ? "pill pill-muted" : "pill pill-ok";
+
+    if (st.ollama_available && st.ollama_models.length > 0) {
+      ollamaPill.textContent = `本地 Ollama: ${st.ollama_models.slice(0, 2).join(" / ")}`;
+      ollamaPill.className = "pill pill-ok";
+    } else {
+      ollamaPill.textContent = "离线权威 Marker 知识库就绪";
+      ollamaPill.className = "pill pill-muted";
+    }
+
+    banner.textContent = `硬件自适应：${hw.device_name}（${hw.device.toUpperCase()}，RAM ${hw.system_ram_gb} GB${hw.vram_gb ? `，VRAM ${hw.vram_gb} GB` : ""}），默认推荐 ${hw.recommended_tier.toUpperCase()} 档位。`;
+    document.getElementById("metaBackend").textContent = hw.device.toUpperCase();
+    document.getElementById("metaTier").textContent = hw.recommended_tier.toUpperCase();
+    document.getElementById("metaCkpts").textContent = `${st.checkpoints.length} 份`;
+    document.getElementById("metaRam").textContent = `${hw.system_ram_gb} GB`;
 
     const sel = document.getElementById("gptModel");
     if (st.ollama_models && st.ollama_models.length > 0) {
-      sel.innerHTML = `<option value="">自动选择（优先 ${st.ollama_models[0]}）</option>` +
+      sel.innerHTML = `<option value="">自动选择（优先离线知识库 / ${st.ollama_models[0]}）</option>` +
         st.ollama_models.map((m) => `<option value="${m}">${m}</option>`).join("");
     }
   } catch (err) {
-    box.textContent = "状态检测失败: " + (err.name === "AbortError" ? "请求超时（请检查后端窗口是否运行中）" : err.message);
+    const msg = err.name === "AbortError" ? "请求超时（请检查后端窗口）" : err.message;
+    gpuPill.textContent = "硬件状态获取失败";
+    banner.textContent = "状态检测失败: " + msg;
   }
 }
 
@@ -61,8 +76,8 @@ function renderScatter(canvasId, xs, ys, labels, isContinuous = false) {
   if (maxX - minX < 1e-6) maxX = minX + 1;
   if (maxY - minY < 1e-6) maxY = minY + 1;
 
-  // Grid lines
-  ctx.strokeStyle = "#eef2f1";
+  // Subtle grid lines
+  ctx.strokeStyle = "#eaf0f6";
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
     const gx = pad + ((w - 2 * pad) * i) / 4;
@@ -87,12 +102,12 @@ function renderScatter(canvasId, xs, ys, labels, isContinuous = false) {
     const py = h - pad - ((ys[i] - minY) / (maxY - minY)) * (h - 2 * pad);
     if (isContinuous) {
       const t = (labels[i] - minV) / (maxV - minV);
-      const r = Math.round(20 + 220 * t);
-      const g = Math.round(140 - 95 * t);
-      const b = Math.round(160 - 120 * t);
-      ctx.fillStyle = `rgba(${r},${g},${b},0.82)`;
+      const r = Math.round(15 + 215 * t);
+      const g = Math.round(115 - 75 * t);
+      const b = Math.round(185 - 145 * t);
+      ctx.fillStyle = `rgba(${r},${g},${b},0.84)`;
     } else {
-      ctx.fillStyle = colorMap[labels[i]] || "#0f766e";
+      ctx.fillStyle = colorMap[labels[i]] || "#0f62b5";
     }
     ctx.beginPath();
     ctx.arc(px, py, 2.8, 0, Math.PI * 2);
@@ -113,7 +128,7 @@ function redrawAtlas() {
 
   const leg = document.getElementById("atlasLegend");
   if (isCont) {
-    leg.innerHTML = `<span class="legend-item">颜色越偏红表示与已知原型余弦距离越远（潜在未知新亚群）</span>`;
+    leg.innerHTML = `<span class="legend-item">颜色越偏红表示与已知原型余弦/马氏距离越远（潜在未知新亚群）</span>`;
   } else {
     const counts = {};
     labels.forEach((l) => { counts[l] = (counts[l] || 0) + 1; });
@@ -131,14 +146,14 @@ document.querySelectorAll('input[name="colorBy"]').forEach((r) => r.addEventList
 
 document.getElementById("h5adFile").addEventListener("change", (e) => {
   const f = e.target.files[0];
-  document.getElementById("selectedFileHint").textContent = f ? `已选自定义文件：${f.name}` : "当前来源：内置真实测试切片";
+  document.getElementById("selectedFileHint").textContent = f ? `已选自定义文件：${f.name}` : "默认使用内置真实跨平台测试切片";
 });
 
 document.getElementById("btnRunAtlas").addEventListener("click", async () => {
   const btn = document.getElementById("btnRunAtlas");
   const leg = document.getElementById("atlasLegend");
   btn.disabled = true;
-  btn.textContent = "推理中 (首次约10-20s)...";
+  btn.textContent = "推理中 (首次约 10–20s)...";
   leg.textContent = "正在加载 scBridge-FM 权重并计算跨平台 UMAP 投影，首次运行需编译加速核，请稍候...";
   try {
     const fd = new FormData();
@@ -152,7 +167,9 @@ document.getElementById("btnRunAtlas").addEventListener("click", async () => {
     if (!resp.ok) throw new Error(data.detail || "推理失败");
     lastAtlasData = data;
     document.getElementById("kpiCells").textContent = data.n_cells;
-    document.getElementById("kpiOverlap").textContent = `${(data.gene_overlap_ratio * 100).toFixed(1)}% (${data.matched_genes}/${data.n_vocab_genes})`;
+    document.getElementById("kpiOverlap").textContent = `${(data.gene_overlap_ratio * 100).toFixed(1)}%`;
+    const ovSub = document.getElementById("kpiOverlapSub");
+    if (ovSub) ovSub.textContent = `对齐 ${data.matched_genes}/${data.n_vocab_genes} 高变基因`;
     document.getElementById("kpiConf").textContent = `${(data.mean_confidence * 100).toFixed(1)}%`;
     document.getElementById("kpiNov").textContent = data.mean_novelty.toFixed(4);
     redrawAtlas();
@@ -160,12 +177,12 @@ document.getElementById("btnRunAtlas").addEventListener("click", async () => {
     alert("注释运行失败: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "运行跨平台注释";
+    btn.textContent = "运行跨平台自动注释与 UMAP 对齐";
   }
 });
 
 // --- Tab 2: Marker Attribution ---
-document.querySelectorAll("#attrQuickPills .pill").forEach((p) => {
+document.querySelectorAll("#attrQuickPills .pill-btn").forEach((p) => {
   p.addEventListener("click", () => {
     document.getElementById("attrCellType").value = p.dataset.ct;
     document.getElementById("btnRunAttr").click();
@@ -199,7 +216,7 @@ document.getElementById("btnRunAttr").addEventListener("click", async () => {
       <div class="bar-row">
         <div class="gene-tag">${g.gene}${g.is_canonical ? '<span class="marker-star">Marker</span>' : ""}</div>
         <div class="bar-track"><div class="bar-fill ${g.is_canonical ? "canonical" : ""}" style="width:${(100 * g.score / maxScore).toFixed(1)}%"></div></div>
-        <div style="font-size:12px;color:#526b70;">归因 ${g.score.toFixed(3)} · 表达 ${(g.pct_expressed * 100).toFixed(0)}%</div>
+        <div style="font-size:12px;color:#5a6d82;" class="mono-val">归因 ${g.score.toFixed(3)} · 表达 ${(g.pct_expressed * 100).toFixed(0)}%</div>
       </div>
     `).join("");
   } catch (err) {
@@ -234,6 +251,15 @@ function renderPerturbVectors(vec) {
   if (maxX - minX < 1e-5) maxX = minX + 1;
   if (maxY - minY < 1e-5) maxY = minY + 1;
 
+  ctx.strokeStyle = "#eaf0f6";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const gx = pad + ((w - 2 * pad) * i) / 4;
+    const gy = pad + ((h - 2 * pad) * i) / 4;
+    ctx.beginPath(); ctx.moveTo(gx, pad); ctx.lineTo(gx, h - pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(w - pad, gy); ctx.stroke();
+  }
+
   const mapX = (v) => pad + ((v - minX) / (maxX - minX)) * (w - 2 * pad);
   const mapY = (v) => h - pad - ((v - minY) / (maxY - minY)) * (h - 2 * pad);
 
@@ -241,14 +267,14 @@ function renderPerturbVectors(vec) {
     const x1 = mapX(xs[i]), y1 = mapY(ys[i]);
     const x2 = mapX(endX[i]), y2 = mapY(endY[i]);
 
-    ctx.strokeStyle = "rgba(15, 118, 110, 0.72)";
+    ctx.strokeStyle = "rgba(15, 98, 181, 0.65)";
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
 
-    ctx.fillStyle = "#0f766e";
+    ctx.fillStyle = "#0f62b5";
     ctx.beginPath(); ctx.arc(x1, y1, 2.5, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = "#dc2626";
+    ctx.fillStyle = "#d93025";
     ctx.beginPath(); ctx.arc(x2, y2, 3.0, 0, Math.PI * 2); ctx.fill();
   }
 }
@@ -288,7 +314,7 @@ document.getElementById("btnRunKo").addEventListener("click", async () => {
       <div class="bar-row">
         <div class="gene-tag">${g.gene}</div>
         <div class="bar-track"><div class="bar-fill ${g.delta_expr < 0 ? "neg" : ""}" style="width:${(100 * g.abs_delta / maxD).toFixed(1)}%"></div></div>
-        <div style="font-size:12px;color:#526b70;">Δ重建 ${g.delta_expr >= 0 ? "+" : ""}${g.delta_expr.toFixed(4)}</div>
+        <div style="font-size:12px;color:#5a6d82;" class="mono-val">Δ重建 ${g.delta_expr >= 0 ? "+" : ""}${g.delta_expr.toFixed(4)}</div>
       </div>
     `).join("");
   } catch (err) {
@@ -341,7 +367,7 @@ document.getElementById("btnRunGpt").addEventListener("click", async () => {
 // --- Tab 5: Experiment Summary & Figures ---
 async function loadBenchmarks() {
   try {
-    const resp = await fetch("/api/summary");
+    const resp = await fetch("/api/summary", { cache: "no-store" });
     const data = await resp.json();
     const gallery = document.getElementById("figureGallery");
     gallery.innerHTML = (data.figures || []).map((fig) => `
@@ -354,19 +380,21 @@ async function loadBenchmarks() {
     const tables = document.getElementById("benchTables");
     const s = data.summary || {};
     if (s.cross_platform_benchmarks && s.cross_platform_benchmarks.hpancreas) {
-      const rows = Object.entries(s.cross_platform_benchmarks.hpancreas).map(([name, m]) => `
-        <tr>
+      const rows = Object.entries(s.cross_platform_benchmarks.hpancreas).map(([name, m]) => {
+        const isOurs = name.includes("Pan-Organ");
+        return `
+        <tr class="${isOurs ? "row-highlight" : ""}">
           <td><b>${name}</b></td>
           <td>${(m.accuracy * 100).toFixed(2)}%</td>
           <td><b>${(m.macro_f1 * 100).toFixed(2)}%</b></td>
           <td>${(m.rare_recall * 100).toFixed(2)}%</td>
           <td>${m.scib_composite !== undefined ? m.scib_composite.toFixed(4) : "--"}</td>
           <td>${m.train_sec}s</td>
-        </tr>
-      `).join("");
+        </tr>`;
+      }).join("");
       tables.innerHTML = `
         <div class="card">
-          <div class="card-title">Human Pancreas 跨平台基准实测对比</div>
+          <div class="card-title">Human Pancreas 跨平台基准实测对比（RTX 4060 Laptop 8 GB）</div>
           <table class="data-table">
             <thead><tr><th>方法</th><th>Accuracy</th><th>Macro-F1</th><th>稀有细胞 Recall</th><th>scIB 综合分</th><th>耗时</th></tr></thead>
             <tbody>${rows}</tbody>
