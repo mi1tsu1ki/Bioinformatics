@@ -96,7 +96,7 @@ def detect_hardware(prefer_device: str | None = None) -> HardwareProfile:
         vram_gb = round(props.total_memory / (1024**3), 2)
         supports_bf16 = bool(torch.cuda.is_bf16_supported())
         if vram_gb >= 7.5:
-            tier = "large"
+            tier = "base"
             bs = 48
         elif vram_gb >= 5.5:
             tier = "base"
@@ -105,7 +105,7 @@ def detect_hardware(prefer_device: str | None = None) -> HardwareProfile:
             tier = "light"
             bs = 24
         ollama_rec = "qwen2.5:32b" if ram_gb >= 28 else ("qwen2.5:14b" if ram_gb >= 15 else "qwen2.5:7b")
-        notes = f"CUDA GPU 加速 ({'BF16' if supports_bf16 else 'FP16'} AMP + SDPA)"
+        notes = f"CUDA GPU 加速 ({'BF16' if supports_bf16 else 'FP16'} AMP + SDPA；默认帕累托最优 Base 档位，亦支持手动切换 Large)"
     elif device == "mps":
         device_name = f"Apple Silicon MPS ({arch})"
         vram_gb = ram_gb  # Unified memory

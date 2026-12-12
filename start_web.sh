@@ -4,6 +4,9 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+# Prevent local proxy tools from hijacking 127.0.0.1 API / Ollama requests on macOS/Linux
+unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
+
 export SCBRIDGE_ROOT="$SCRIPT_DIR"
 export TORCH_HOME="$SCRIPT_DIR/.cache/torch"
 export HF_HOME="$SCRIPT_DIR/.cache/hf"

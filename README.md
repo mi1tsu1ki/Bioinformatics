@@ -47,7 +47,7 @@ scbridge-fm/
 │   ├── download_datasets.py     # 下载并 SHA256 校验 5 套公开人类单细胞图谱 (71,658 细胞)
 │   ├── run_experiments.py       # 一键复现预训练、三器官基准、14 组消融、缩放律与敲除实验
 │   ├── benchmark_gptcelltype_32b.py  # 本地 Ollama 32B 模型 vs 离线 Marker 知识库评测
-│   ├── export_demo_slices.py    # 从真实测试集导出轻量演示 .h5ad 切片
+│   ├── inspect_datasets.py      # 校验 5 套原始图谱元信息并统计跨器官基因交集
 │   └── generate_figures.py      # 基于实测 JSON 自动生成全部 7 张论文高清图表
 ├── src/scbridge_fm/
 │   ├── configs.py               # Light / Base / Large 三档架构与基准注册表
@@ -116,14 +116,14 @@ python scripts/download_weights.py --repo mi1tsu1ki/Bioinformatics --tag v0.1.0
 **方式 B：自行下载 5 套单细胞图谱并复现全套实验**
 
 ```bash
-# 1. 下载 5 套真实人类单细胞图谱（共 71,658 个细胞，含 SHA256 校验）
+# 1. 下载 5 套真实人类单细胞图谱（共 71,658 个细胞，含 SHA256 校验）并校验统计元信息
 python scripts/download_datasets.py
+python scripts/inspect_datasets.py
 
 # 2. 一键复现 Stage-1 预训练、三器官基准、14 组消融、缩放律、少样本、归因、虚拟敲除与开放集实验（支持断点续跑）
 python scripts/run_experiments.py
 
-# 3. 导出轻量演示切片并生成全部 7 张 300 DPI 实验图表
-python scripts/export_demo_slices.py
+# 3. 生成全部 7 张 300 DPI 实验图表（3 套轻量演示切片已随仓库内置于 data/demo/）
 python scripts/generate_figures.py
 ```
 

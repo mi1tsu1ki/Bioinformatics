@@ -60,6 +60,8 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+MAX_UPLOAD_BYTES = 100 * 1024 * 1024  # 100 MB safety guard for .h5ad uploads
+
 
 class AttributeRequest(BaseModel):
     dataset: str = "hpancreas"
@@ -167,8 +169,11 @@ async def annotate_endpoint(
         if file is not None and file.filename:
             if not file.filename.lower().endswith(".h5ad"):
                 raise HTTPException(status_code=400, detail="仅支持上传标准 AnnData (.h5ad) 文件。")
+            payload = await file.read()
+            if len(payload) > MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="上传的 .h5ad 文件超过 100 MB 上限，请抽样后再试。")
             with tempfile.NamedTemporaryFile(suffix=".h5ad", dir=str(paths.cache_dir), delete=False) as tmp:
-                tmp.write(await file.read())
+                tmp.write(payload)
                 tmp_path = Path(tmp.name)
             try:
                 res = await run_in_threadpool(
