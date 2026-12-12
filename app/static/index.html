@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>scBridge-FM | 跨测序平台单细胞基因基础模型与虚拟扰动工作台</title>
-  <link rel="stylesheet" href="/static/style.css?v=4" />
+  <link rel="stylesheet" href="/static/style.css?v=5" />
 </head>
 <body>
   <header class="topbar">
@@ -174,7 +174,7 @@
               <option value="myeloid">Pan-Cancer Myeloid</option>
               <option value="ms">Multiple Sclerosis CNS</option>
             </select>
-            <input type="text" id="attrCellType" class="text-input" value="beta" placeholder="输入细胞类型，如 beta / alpha / acinar" />
+            <select id="attrCellType" class="select-input" aria-label="选择细胞类型"></select>
             <button class="primary-btn" id="btnRunAttr">计算基因归因</button>
           </div>
         </div>
@@ -220,7 +220,7 @@
           </div>
           <div>
             <label>目标细胞类型</label>
-            <input type="text" id="koCellType" class="text-input full" value="beta" />
+            <select id="koCellType" class="select-input full" aria-label="选择敲除目标细胞类型"></select>
           </div>
           <div>
             <label>敲除基因（逗号分隔，支持单/双基因）</label>
@@ -271,7 +271,13 @@
         <div class="form-grid">
           <div>
             <label>组织上下文</label>
-            <input type="text" id="gptTissue" class="text-input full" value="Human Pancreas" />
+            <select id="gptTissue" class="select-input full">
+              <option value="Human Pancreas">Human Pancreas（人类胰腺）</option>
+              <option value="Human Immune">Human Immune（人类免疫 / 髓系）</option>
+              <option value="Human Brain / CNS">Human Brain / CNS（人类中枢神经）</option>
+              <option value="Human Lung">Human Lung（人类肺脏）</option>
+              <option value="General Human Tissue">General Human Tissue（通用人类组织）</option>
+            </select>
           </div>
           <div>
             <label>本地推理引擎</label>
@@ -291,6 +297,7 @@
           <button class="pill-btn gpt-preset" data-tissue="Human Pancreas" data-genes="SOX10, S100B, NGFR, PLP1, MPZ, CRYAB">施万神经胶质细胞 DEG</button>
           <button class="pill-btn gpt-preset" data-tissue="Human Pancreas" data-genes="TPSAB1, TPSB2, CPA3, KIT, MS4A2, HPGDS">组织肥大细胞 DEG</button>
           <button class="pill-btn gpt-preset" data-tissue="Human Immune" data-genes="LILRA4, IL3RA, CLEC4C, IRF7, IRF8, TCF4">浆细胞样树突状细胞 pDC</button>
+          <button class="pill-btn gpt-preset" data-tissue="Human Brain / CNS" data-genes="MBP, PLP1, MOG, MOBP, MAG, CNP">脑部少突胶质细胞 DEG</button>
         </div>
 
         <div>
@@ -353,6 +360,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

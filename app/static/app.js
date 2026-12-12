@@ -186,6 +186,10 @@ const DATASET_PRESETS = {
   hpancreas: {
     label: "人胰岛亚群",
     defaultCt: "beta",
+    allClasses: [
+      "beta", "alpha", "delta", "acinar", "ductal", "PP", "PSC",
+      "endothelial", "macrophage", "mast", "schwann", "epsilon", "t_cell"
+    ],
     attrPills: [
       ["beta", "beta (胰岛β)"],
       ["alpha", "alpha (胰岛α)"],
@@ -208,6 +212,12 @@ const DATASET_PRESETS = {
   myeloid: {
     label: "泛癌髓系亚群",
     defaultCt: "Macro_C1QC",
+    allClasses: [
+      "Macro_C1QC", "Mono_CD14", "Mono_CD16", "Macro_NLRP3", "Macro_SPP1",
+      "Macro_LYVE1", "cDC2_CD1C", "Macro_FN1", "Macro_GPNMB", "Macro_IL1B",
+      "Macro_INHBA", "Macro_ISG15", "cDC1_CLEC9A", "cDC2_CD1A", "cDC2_CXCL9",
+      "cDC2_CXCR4hi", "cDC2_FCN1", "cDC2_IL1B", "cDC2_ISG15", "cDC3_LAMP3", "pDC_LILRA4"
+    ],
     attrPills: [
       ["Macro_C1QC", "Macro_C1QC (补体巨噬)"],
       ["Mono_CD14", "Mono_CD14 (经典单核)"],
@@ -228,6 +238,16 @@ const DATASET_PRESETS = {
   ms: {
     label: "中枢神经亚群",
     defaultCt: "oligodendrocyte A",
+    allClasses: [
+      "oligodendrocyte A", "oligodendrocyte C", "astrocyte",
+      "oligodendrocyte precursor cell", "microglial cell",
+      "VIP-expressing interneuron", "PVALB-expressing interneuron",
+      "SST-expressing interneuron", "SV2C-expressing interneuron",
+      "cortical layer 2-3 excitatory neuron A", "cortical layer 2-3 excitatory neuron B",
+      "cortical layer 4 excitatory neuron", "cortical layer 5-6 excitatory neuron",
+      "endothelial cell", "mixed excitatory neuron", "mixed glial cell?",
+      "phagocyte", "pyramidal neuron?"
+    ],
     attrPills: [
       ["oligodendrocyte A", "oligodendrocyte A (少突胶质)"],
       ["astrocyte", "astrocyte (星形胶质)"],
@@ -246,9 +266,15 @@ const DATASET_PRESETS = {
   },
 };
 
+function populateCellTypeSelect(selectId, classes, selectedValue) {
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = classes.map((ct) => `<option value="${ct}">${ct}</option>`).join("");
+  sel.value = selectedValue;
+}
+
 function syncAttrPresets(dataset) {
   const cfg = DATASET_PRESETS[dataset] || DATASET_PRESETS.hpancreas;
-  document.getElementById("attrCellType").value = cfg.defaultCt;
+  populateCellTypeSelect("attrCellType", cfg.allClasses, cfg.defaultCt);
   const wrap = document.getElementById("attrQuickPills");
   wrap.innerHTML = `<span>快速选择${cfg.label}：</span>` + cfg.attrPills
     .map(([ct, label]) => `<button class="pill-btn" data-ct="${ct}">${label}</button>`)
@@ -263,7 +289,7 @@ function syncAttrPresets(dataset) {
 
 function syncKoPresets(dataset) {
   const cfg = DATASET_PRESETS[dataset] || DATASET_PRESETS.hpancreas;
-  document.getElementById("koCellType").value = cfg.koDefault.ct;
+  populateCellTypeSelect("koCellType", cfg.allClasses, cfg.koDefault.ct);
   document.getElementById("koGenes").value = cfg.koDefault.genes;
   const wrap = document.getElementById("koQuickPills");
   wrap.innerHTML = `<span>${cfg.label}经典敲除预设：</span>` + cfg.koPresets
