@@ -593,13 +593,22 @@ async function loadBenchmarks() {
   }
 }
 
+function closeLightbox() {
+  document.getElementById("lightbox").classList.add("hidden");
+}
+
 window.openLightbox = (url, title) => {
   document.getElementById("lightboxImg").src = url;
   document.getElementById("lightboxCaption").textContent = title;
   document.getElementById("lightbox").classList.remove("hidden");
 };
-document.getElementById("lightboxClose").addEventListener("click", () => {
-  document.getElementById("lightbox").classList.add("hidden");
+document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+document.getElementById("lightboxImg").addEventListener("click", closeLightbox);
+document.getElementById("lightbox").addEventListener("click", (e) => {
+  if (e.target.id === "lightbox") closeLightbox();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeLightbox();
 });
 document.getElementById("btnRefreshBench").addEventListener("click", loadBenchmarks);
 

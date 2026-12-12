@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>scBridge-FM | 跨测序平台单细胞基因基础模型与虚拟扰动工作台</title>
-  <link rel="stylesheet" href="/static/style.css?v=6" />
+  <link rel="stylesheet" href="/static/style.css?v=7" />
 </head>
 <body>
   <header class="topbar">
@@ -345,14 +345,16 @@
   </main>
 
   <!-- Lightbox Modal for High-Res Figures -->
-  <div id="lightbox" class="lightbox hidden">
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
     <div class="lightbox-inner">
-      <button id="lightboxClose" class="close-btn">&times;</button>
-      <img id="lightboxImg" src="" alt="Experiment Figure" />
-      <p id="lightboxCaption"></p>
+      <div class="lightbox-header">
+        <span id="lightboxCaption" class="lightbox-title"></span>
+        <button id="lightboxClose" class="close-btn" type="button" title="关闭预览 (ESC)">✕ 关闭 (ESC)</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Experiment Figure" title="点击图片或背景即可关闭" />
     </div>
   </div>
 
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>
