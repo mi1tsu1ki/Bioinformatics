@@ -93,8 +93,11 @@ def gptcelltype_name_cluster(
 ) -> dict[str, Any]:
     """Zero-shot cell-type naming from Top-K attributed/DEG genes via local Ollama or offline KB."""
     offline_matches = offline_match_celltype_from_genes(genes, tissue_hint=tissue, top_n=3)
-    installed = list_ollama_models(base_url=base_url)
-    chosen = select_best_text_model(installed, preferred=model)
+    if model and model.strip().lower() in {"offline_kb", "offline", "kb"}:
+        chosen = None
+    else:
+        installed = list_ollama_models(base_url=base_url)
+        chosen = select_best_text_model(installed, preferred=model)
 
     if chosen is None:
         top = offline_matches[0] if offline_matches else None
@@ -102,12 +105,12 @@ def gptcelltype_name_cluster(
             "mode": "offline_kb",
             "model": "canonical_marker_kb",
             "predicted_cell_type": top["cell_type"] if top else "Unknown",
-            "confidence": "medium" if top else "low",
+            "confidence": "high" if (top and len(top["matched_markers"]) >= 3) else ("medium" if top else "low"),
             "key_supporting_genes": top["matched_markers"] if top else genes[:5],
             "biological_rationale": (
                 top["description_zh"]
                 if top
-                else "未检测到本地 Ollama 推理服务，且离线标志基因库无直接命中。"
+                else "离线权威标志基因库无直接命中，请尝试补充更多差异基因或切换本地 32B 模型。"
             ),
             "offline_candidates": offline_matches,
             "latency_sec": 0.0,

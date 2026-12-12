@@ -49,10 +49,14 @@ async function loadStatus() {
     document.getElementById("metaRam").textContent = `${hw.system_ram_gb} GB`;
 
     const sel = document.getElementById("gptModel");
+    let opts = `<option value="offline_kb">离线权威 Marker 知识库（&lt;0.01s · 零幻觉 · 推荐）</option>`;
     if (st.ollama_models && st.ollama_models.length > 0) {
-      sel.innerHTML = `<option value="">自动选择（优先离线知识库 / ${st.ollama_models[0]}）</option>` +
-        st.ollama_models.map((m) => `<option value="${m}">${m}</option>`).join("");
+      opts += st.ollama_models.map((m) => {
+        const hint = m.toLowerCase().includes("r1") ? "长思维链 · 约 2–4 分钟" : "本地 32B · 约 30–60s";
+        return `<option value="${m}">Ollama: ${m}（${hint}）</option>`;
+      }).join("");
     }
+    sel.innerHTML = opts;
   } catch (err) {
     const msg = err.name === "AbortError" ? "请求超时（请检查后端窗口）" : err.message;
     gpuPill.textContent = "硬件状态获取失败";
@@ -443,18 +447,82 @@ document.getElementById("btnRunKo").addEventListener("click", async () => {
   }
 });
 
-// --- Tab 4: GPTCelltype Zero-Shot Naming ---
-document.querySelectorAll(".gpt-preset").forEach((p) => {
-  p.addEventListener("click", () => {
-    document.getElementById("gptTissue").value = p.dataset.tissue;
-    document.getElementById("gptGenes").value = p.dataset.genes;
+// --- Tab 4: GPTCelltype Zero-Shot Naming (Tissue -> Presets Cascade) ---
+const TISSUE_GPT_PRESETS = {
+  "Human Pancreas": {
+    label: "人类胰腺测试集",
+    presets: [
+      ["稀有胰岛 ε 细胞 DEG", "GHRL, MBOAT4, PHGR1, ACSL1, FRZB"],
+      ["施万神经胶质细胞 DEG", "SOX10, S100B, NGFR, PLP1, MPZ, CRYAB"],
+      ["组织肥大细胞 DEG", "TPSAB1, TPSB2, CPA3, KIT, MS4A2, HPGDS"],
+      ["胰岛 δ 细胞 DEG", "SST, HHEX, RBP4, LEPR, BCHE"],
+    ],
+  },
+  "Human Immune": {
+    label: "人类免疫 / 髓系测试集",
+    presets: [
+      ["浆细胞样树突状细胞 pDC", "LILRA4, IL3RA, CLEC4C, IRF7, IRF8, TCF4"],
+      ["C1QC+ 补体巨噬细胞", "C1QA, C1QB, C1QC, APOE, TREM2, CD68"],
+      ["CD14+ 经典单核细胞", "S100A8, S100A9, S100A12, FCN1, VCAN, CD14"],
+      ["CLEC9A+ 经典树突状细胞 cDC1", "CLEC9A, XCR1, CADM1, IRF8, BATF3"],
+    ],
+  },
+  "Human Brain / CNS": {
+    label: "中枢神经 CNS 测试集",
+    presets: [
+      ["脑部少突胶质细胞", "MBP, PLP1, MOG, MOBP, MAG, CNP"],
+      ["星形胶质细胞 Astrocyte", "AQP4, GFAP, SLC1A2, SLC1A3, ALDH1L1"],
+      ["中枢小胶质细胞 Microglia", "P2RY12, CX3CR1, CSF1R, TYROBP, AIF1"],
+      ["少突前体细胞 OPC", "PDGFRA, CSPG4, VCAN, OLIG1, OLIG2"],
+    ],
+  },
+  "Human Lung": {
+    label: "人类肺脏测试集",
+    presets: [
+      ["肺泡 I 型上皮细胞 AT1", "AGER, HOPX, PDPN, CLIC5, CAV1"],
+      ["肺泡 II 型上皮细胞 AT2", "SFTPC, SFTPB, SFTPA1, NAPSA, ABCA3"],
+      ["气道纤毛细胞 Ciliated", "FOXJ1, CAPS, TPPP3, PIFO, DNAH5"],
+      ["气道分泌细胞 Secretory", "SCGB1A1, SCGB3A1, SLPI, WFDC2, MUC5B"],
+    ],
+  },
+  "General Human Tissue": {
+    label: "通用组织测试集",
+    presets: [
+      ["血管内皮细胞", "PECAM1, VWF, CDH5, CLDN5, KDR"],
+      ["组织成纤维细胞", "DCN, LUM, COL1A1, COL1A2, PDGFRA"],
+      ["T 淋巴细胞", "CD3D, CD3E, CD3G, TRAC, IL7R"],
+      ["组织巨噬细胞", "CD68, CD163, C1QA, LYZ, CSF1R"],
+    ],
+  },
+};
+
+function syncGptPresets(tissue) {
+  const cfg = TISSUE_GPT_PRESETS[tissue] || TISSUE_GPT_PRESETS["Human Pancreas"];
+  document.getElementById("gptGenes").value = cfg.presets[0][1];
+  const wrap = document.getElementById("gptQuickPills");
+  wrap.innerHTML = `<span>${cfg.label}：</span>` + cfg.presets
+    .map(([label, genes]) => `<button class="pill-btn gpt-preset" data-genes="${genes}">${label}</button>`)
+    .join("");
+  wrap.querySelectorAll(".gpt-preset").forEach((p) => {
+    p.addEventListener("click", () => {
+      document.getElementById("gptGenes").value = p.dataset.genes;
+      if (document.getElementById("gptModel").value === "offline_kb") {
+        document.getElementById("btnRunGpt").click();
+      }
+    });
   });
+}
+
+document.getElementById("gptTissue").addEventListener("change", (e) => {
+  syncGptPresets(e.target.value);
 });
+syncGptPresets(document.getElementById("gptTissue").value);
 
 document.getElementById("btnRunGpt").addEventListener("click", async () => {
   const btn = document.getElementById("btnRunGpt");
+  const modelVal = document.getElementById("gptModel").value || "offline_kb";
   btn.disabled = true;
-  btn.textContent = "零样本推理中...";
+  btn.textContent = modelVal === "offline_kb" ? "知识库匹配中..." : `本地 ${modelVal} 推理中 (请稍候)...`;
   try {
     const genes = document.getElementById("gptGenes").value.split(/[,\s]+/).filter(Boolean);
     const resp = await fetch("/api/gptcelltype", {
@@ -463,7 +531,7 @@ document.getElementById("btnRunGpt").addEventListener("click", async () => {
       body: JSON.stringify({
         genes,
         tissue: document.getElementById("gptTissue").value.trim(),
-        model: document.getElementById("gptModel").value || null,
+        model: modelVal,
       }),
     });
     const data = await resp.json();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>scBridge-FM | 跨测序平台单细胞基因基础模型与虚拟扰动工作台</title>
-  <link rel="stylesheet" href="/static/style.css?v=5" />
+  <link rel="stylesheet" href="/static/style.css?v=6" />
 </head>
 <body>
   <header class="topbar">
@@ -282,7 +282,7 @@
           <div>
             <label>本地推理引擎</label>
             <select id="gptModel" class="select-input full">
-              <option value="">自动选择（优先离线 Marker 知识库 / 本地 32B）</option>
+              <option value="offline_kb">离线权威 Marker 知识库（&lt;0.01s · 零幻觉 · 推荐）</option>
             </select>
           </div>
           <div style="grid-column: span 2;">
@@ -291,14 +291,7 @@
           </div>
         </div>
 
-        <div class="quick-pills" style="margin-top: 12px;">
-          <span>经典未知亚群测试集：</span>
-          <button class="pill-btn gpt-preset" data-tissue="Human Pancreas" data-genes="GHRL, MBOAT4, PHGR1, ACSL1, FRZB">稀有胰岛 ε 细胞 DEG</button>
-          <button class="pill-btn gpt-preset" data-tissue="Human Pancreas" data-genes="SOX10, S100B, NGFR, PLP1, MPZ, CRYAB">施万神经胶质细胞 DEG</button>
-          <button class="pill-btn gpt-preset" data-tissue="Human Pancreas" data-genes="TPSAB1, TPSB2, CPA3, KIT, MS4A2, HPGDS">组织肥大细胞 DEG</button>
-          <button class="pill-btn gpt-preset" data-tissue="Human Immune" data-genes="LILRA4, IL3RA, CLEC4C, IRF7, IRF8, TCF4">浆细胞样树突状细胞 pDC</button>
-          <button class="pill-btn gpt-preset" data-tissue="Human Brain / CNS" data-genes="MBP, PLP1, MOG, MOBP, MAG, CNP">脑部少突胶质细胞 DEG</button>
-        </div>
+        <div class="quick-pills" id="gptQuickPills" style="margin-top: 12px;"></div>
 
         <div>
           <button class="primary-btn" id="btnRunGpt">执行零样本基因命名</button>
@@ -360,6 +353,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/app.js?v=6"></script>
 </body>
 </html>

@@ -96,6 +96,20 @@ CELLTYPE_DESCRIPTIONS_ZH: dict[str, str] = {
     "mast": "肥大细胞（TPSAB1/CPA3/KIT 阳性，介导炎症与过敏微环境信号）",
     "schwann": "施万细胞（SOX10/S100B/PLP1 阳性，包绕神经纤维的胶质细胞）",
     "t_cell": "T 淋巴细胞（CD3D/CD3E/TRAC 阳性，介导适应性细胞免疫）",
+    "plasmacytoid dendritic cells": "浆细胞样树突状细胞 pDC（LILRA4/IL3RA/IRF7 阳性，强效分泌 I 型干扰素）",
+    "pdc_lilra4": "浆细胞样树突状细胞 pDC（LILRA4/CLEC4C/IRF7 阳性，先天抗病毒免疫核心亚群）",
+    "macro_c1qc": "C1QC+ 补体巨噬细胞（C1QA/C1QB/C1QC/APOE 阳性，肿瘤微环境免疫吞噬与补体调控）",
+    "mono_cd14": "CD14+ 经典单核细胞（S100A8/S100A9/FCN1/VCAN 阳性，外周促炎浸润主力）",
+    "cdc1_clec9a": "CLEC9A+ 经典 I 型树突状细胞 cDC1（CLEC9A/XCR1/BATF3 阳性，擅长交叉抗原提呈）",
+    "oligodendrocyte a": "中枢少突胶质细胞（MBP/PLP1/MOG/MOBP 阳性，负责神经轴突髓鞘形成与维护）",
+    "astrocyte": "星形胶质细胞（AQP4/GFAP/SLC1A2 阳性，维持血脑屏障与突触谷氨酸稳态）",
+    "microglial cell": "中枢小胶质细胞（P2RY12/CX3CR1/CSF1R/C1QA 阳性，脑内常驻固有免疫细胞）",
+    "oligodendrocyte precursor cell": "少突胶质前体细胞 OPC（PDGFRA/CSPG4/OLIG1/OLIG2 阳性，脱髓鞘修复再生来源）",
+    "type 1": "肺泡 I 型上皮细胞 AT1（AGER/HOPX/PDPN/CLIC5 阳性，构成肺泡气血交换屏障）",
+    "type 2": "肺泡 II 型上皮细胞 AT2（SFTPC/SFTPB/SFTPA1/ABCA3 阳性，分泌肺表面活性物质）",
+    "ciliated": "气道纤毛上皮细胞（FOXJ1/CAPS/TPPP3/DNAH5 阳性，负责气道黏液纤毛清除）",
+    "secretory": "气道分泌棒状细胞（SCGB1A1/SCGB3A1/SLPI/MUC5B 阳性，维持气道黏膜免疫屏障）",
+    "fibroblast": "组织成纤维细胞（DCN/LUM/COL1A1/PDGFRA 阳性，合成细胞外基质并支撑组织结构）",
 }
 
 
@@ -163,7 +177,7 @@ def offline_match_celltype_from_genes(
                 "matched_markers": matched,
                 "primary_hits": primary_hits,
                 "description_zh": CELLTYPE_DESCRIPTIONS_ZH.get(
-                    ct, f"{ct} 细胞群（基于经典标記基因匹配）"
+                    ct, f"{ct} 细胞群（基于经典标志基因匹配）"
                 ),
             }
         )
