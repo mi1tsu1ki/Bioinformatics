@@ -144,7 +144,7 @@ scbridge status
 scbridge annotate --input data/demo/hpancreas_demo.h5ad --dataset hpancreas
 scbridge attribute --input data/demo/hpancreas_demo.h5ad --cell-type beta --top-k 15
 scbridge perturb --input data/demo/hpancreas_demo.h5ad --cell-type beta --genes IAPP HADH
-scbridge gptcelltype --genes INS IAPP ADCYAP1 HADH --tissue "Human Pancreas"
+scbridge gptcelltype --genes INS IAPP ADCYAP1 HADH --tissue "Human Pancreas" --model offline_kb
 
 # 运行单元测试与 FastAPI 集成测试
 pytest -v
