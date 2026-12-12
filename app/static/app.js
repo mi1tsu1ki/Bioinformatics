@@ -181,13 +181,108 @@ document.getElementById("btnRunAtlas").addEventListener("click", async () => {
   }
 });
 
-// --- Tab 2: Marker Attribution ---
-document.querySelectorAll("#attrQuickPills .pill-btn").forEach((p) => {
-  p.addEventListener("click", () => {
-    document.getElementById("attrCellType").value = p.dataset.ct;
-    document.getElementById("btnRunAttr").click();
+// --- Dataset-specific Cell Types & Knockout Presets ---
+const DATASET_PRESETS = {
+  hpancreas: {
+    label: "人胰岛亚群",
+    defaultCt: "beta",
+    attrPills: [
+      ["beta", "beta (胰岛β)"],
+      ["alpha", "alpha (胰岛α)"],
+      ["delta", "delta (胰岛δ)"],
+      ["acinar", "acinar (腺泡)"],
+      ["ductal", "ductal (导管)"],
+      ["PP", "PP (胰多肽)"],
+      ["PSC", "PSC (星状细胞)"],
+      ["endothelial", "endothelial (内皮)"],
+    ],
+    koDefault: { ct: "beta", genes: "IAPP, HADH" },
+    koPresets: [
+      ["beta", "IAPP, HADH", "β细胞双敲 IAPP+HADH"],
+      ["alpha", "GCG, TM4SF4", "α细胞双敲 GCG+TM4SF4"],
+      ["acinar", "REG1A, PRSS1", "腺泡双敲 REG1A+PRSS1"],
+      ["ductal", "KRT19, SPP1", "导管双敲 KRT19+SPP1"],
+      ["PSC", "COL1A1, COL1A2", "星状双敲 COL1A1+COL1A2"],
+    ],
+  },
+  myeloid: {
+    label: "泛癌髓系亚群",
+    defaultCt: "Macro_C1QC",
+    attrPills: [
+      ["Macro_C1QC", "Macro_C1QC (补体巨噬)"],
+      ["Mono_CD14", "Mono_CD14 (经典单核)"],
+      ["Mono_CD16", "Mono_CD16 (非经典单核)"],
+      ["Macro_NLRP3", "Macro_NLRP3 (炎症巨噬)"],
+      ["Macro_LYVE1", "Macro_LYVE1 (驻留巨噬)"],
+      ["cDC2_CD1C", "cDC2_CD1C (树突状细胞)"],
+    ],
+    koDefault: { ct: "Macro_C1QC", genes: "C1QA, C1QB" },
+    koPresets: [
+      ["Macro_C1QC", "C1QA, C1QB", "Macro_C1QC 双敲 C1QA+C1QB"],
+      ["Mono_CD14", "S100A8, S100A9", "Mono_CD14 双敲 S100A8+S100A9"],
+      ["Mono_CD16", "FCGR3A, LST1", "Mono_CD16 双敲 FCGR3A+LST1"],
+      ["Macro_NLRP3", "IL1B, NLRP3", "Macro_NLRP3 双敲 IL1B+NLRP3"],
+      ["cDC2_CD1C", "CD1C, FCER1A", "cDC2_CD1C 双敲 CD1C+FCER1A"],
+    ],
+  },
+  ms: {
+    label: "中枢神经亚群",
+    defaultCt: "oligodendrocyte A",
+    attrPills: [
+      ["oligodendrocyte A", "oligodendrocyte A (少突胶质)"],
+      ["astrocyte", "astrocyte (星形胶质)"],
+      ["oligodendrocyte precursor cell", "OPC (少突前体)"],
+      ["microglial cell", "microglial cell (小胶质)"],
+      ["VIP-expressing interneuron", "VIP 中间神经元"],
+      ["endothelial cell", "endothelial cell (脑血管内皮)"],
+    ],
+    koDefault: { ct: "oligodendrocyte A", genes: "MBP, PLP1" },
+    koPresets: [
+      ["oligodendrocyte A", "MBP, PLP1", "少突胶质双敲 MBP+PLP1"],
+      ["astrocyte", "AQP4, GFAP", "星形胶质双敲 AQP4+GFAP"],
+      ["oligodendrocyte precursor cell", "PDGFRA, VCAN", "OPC 双敲 PDGFRA+VCAN"],
+      ["VIP-expressing interneuron", "VIP, GAD1", "VIP 神经元双敲 VIP+GAD1"],
+    ],
+  },
+};
+
+function syncAttrPresets(dataset) {
+  const cfg = DATASET_PRESETS[dataset] || DATASET_PRESETS.hpancreas;
+  document.getElementById("attrCellType").value = cfg.defaultCt;
+  const wrap = document.getElementById("attrQuickPills");
+  wrap.innerHTML = `<span>快速选择${cfg.label}：</span>` + cfg.attrPills
+    .map(([ct, label]) => `<button class="pill-btn" data-ct="${ct}">${label}</button>`)
+    .join("");
+  wrap.querySelectorAll(".pill-btn").forEach((p) => {
+    p.addEventListener("click", () => {
+      document.getElementById("attrCellType").value = p.dataset.ct;
+      document.getElementById("btnRunAttr").click();
+    });
   });
+}
+
+function syncKoPresets(dataset) {
+  const cfg = DATASET_PRESETS[dataset] || DATASET_PRESETS.hpancreas;
+  document.getElementById("koCellType").value = cfg.koDefault.ct;
+  document.getElementById("koGenes").value = cfg.koDefault.genes;
+  const wrap = document.getElementById("koQuickPills");
+  wrap.innerHTML = `<span>${cfg.label}经典敲除预设：</span>` + cfg.koPresets
+    .map(([ct, genes, label]) => `<button class="pill-btn ko-preset" data-ct="${ct}" data-genes="${genes}">${label}</button>`)
+    .join("");
+  wrap.querySelectorAll(".ko-preset").forEach((p) => {
+    p.addEventListener("click", () => {
+      document.getElementById("koCellType").value = p.dataset.ct;
+      document.getElementById("koGenes").value = p.dataset.genes;
+      document.getElementById("btnRunKo").click();
+    });
+  });
+}
+
+// --- Tab 2: Marker Attribution ---
+document.getElementById("attrDataset").addEventListener("change", (e) => {
+  syncAttrPresets(e.target.value);
 });
+syncAttrPresets(document.getElementById("attrDataset").value);
 
 document.getElementById("btnRunAttr").addEventListener("click", async () => {
   const btn = document.getElementById("btnRunAttr");
@@ -228,13 +323,10 @@ document.getElementById("btnRunAttr").addEventListener("click", async () => {
 });
 
 // --- Tab 3: In-Silico Knockout Perturbation ---
-document.querySelectorAll(".ko-preset").forEach((p) => {
-  p.addEventListener("click", () => {
-    document.getElementById("koCellType").value = p.dataset.ct;
-    document.getElementById("koGenes").value = p.dataset.genes;
-    document.getElementById("btnRunKo").click();
-  });
+document.getElementById("koDataset").addEventListener("change", (e) => {
+  syncKoPresets(e.target.value);
 });
+syncKoPresets(document.getElementById("koDataset").value);
 
 function renderPerturbVectors(vec) {
   const canvas = document.getElementById("canvasPerturb");

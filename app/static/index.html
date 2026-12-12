@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>scBridge-FM | 跨测序平台单细胞基因基础模型与虚拟扰动工作台</title>
-  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <link rel="stylesheet" href="/static/style.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -224,7 +224,7 @@
           </div>
           <div>
             <label>敲除基因（逗号分隔，支持单/双基因）</label>
-            <input type="text" id="koGenes" class="text-input full" value="INS, IAPP" />
+            <input type="text" id="koGenes" class="text-input full" value="IAPP, HADH" />
           </div>
           <div class="checkbox-wrap">
             <label><input type="checkbox" id="koUseLlm" /> 协同本地 Ollama 32B 通路机理解读</label>
@@ -232,14 +232,7 @@
           </div>
         </div>
 
-        <div class="quick-pills" style="margin-top: 12px; margin-bottom: 0;">
-          <span>经典敲除预设：</span>
-          <button class="pill-btn ko-preset" data-ct="beta" data-genes="INS">β细胞单敲 INS</button>
-          <button class="pill-btn ko-preset" data-ct="beta" data-genes="IAPP, HADH">β细胞双敲 IAPP+HADH</button>
-          <button class="pill-btn ko-preset" data-ct="alpha" data-genes="GCG, TM4SF4">α细胞双敲 GCG+TM4SF4</button>
-          <button class="pill-btn ko-preset" data-ct="acinar" data-genes="REG1A, PRSS1">腺泡双敲 REG1A+PRSS1</button>
-          <button class="pill-btn ko-preset" data-ct="ductal" data-genes="KRT19, SPP1">导管双敲 KRT19+SPP1</button>
-        </div>
+        <div class="quick-pills" id="koQuickPills" style="margin-top: 12px; margin-bottom: 0;"></div>
       </div>
 
       <div class="kpi-grid">
@@ -360,6 +353,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=3"></script>
+  <script src="/static/app.js?v=4"></script>
 </body>
 </html>
